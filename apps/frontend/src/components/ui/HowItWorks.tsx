@@ -88,7 +88,7 @@ function ArrowButton({
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-slate-300 transition-colors hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
+      className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-slate-300 transition-colors hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
     >
       <Icon
         name="chevronRight"
@@ -142,13 +142,13 @@ export default function HowItWorks() {
     <section id="how-it-works" className="scroll-mt-24 py-10">
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-blue-300">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-300">
             How it works
           </p>
           <h2 className="mt-1 text-xl font-bold tracking-tight text-white sm:text-2xl">
             Campus trade, step by step.
           </h2>
-          <p className="mt-2 max-w-xl text-[12.5px] leading-relaxed text-slate-400">
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-400">
             A simple, local flow built around the way students actually buy and
             sell on campus.
           </p>
@@ -207,13 +207,13 @@ export default function HowItWorks() {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span
-                          className={`block text-[12.5px] font-semibold leading-snug ${
+                          className={`block text-sm font-semibold leading-snug ${
                             isActive ? "text-white" : "text-slate-200"
                           }`}
                         >
                           {item.title}
                         </span>
-                        <span className="mt-0.5 block truncate text-[10.5px] text-slate-500">
+                        <span className="mt-0.5 block truncate text-xs text-slate-400">
                           {item.short}
                         </span>
                       </span>
@@ -222,7 +222,7 @@ export default function HowItWorks() {
                         className={`h-4 w-4 shrink-0 transition-colors ${
                           isActive
                             ? "text-red-300"
-                            : "text-slate-600 group-hover:text-slate-400"
+                            : "text-slate-400 group-hover:text-slate-200"
                         }`}
                       />
                     </button>
@@ -240,12 +240,10 @@ export default function HowItWorks() {
                     onClick={() => goTo(index)}
                     aria-label={`Show step ${item.number}: ${item.title}`}
                     aria-current={index === active ? "true" : undefined}
-                    className={`h-1.5 rounded-full transition-all ${
-                      index === active
-                        ? "w-6 bg-nca-red"
-                        : "w-1.5 bg-white/20 hover:bg-white/40"
-                    }`}
-                  />
+                    className="flex h-11 w-11 items-center justify-center rounded-lg"
+                  >
+                    <span aria-hidden="true" className={`h-1.5 rounded-full transition-all ${index === active ? "w-6 bg-nca-red" : "w-2 bg-white/40"}`} />
+                  </button>
                 ))}
               </div>
 
@@ -255,7 +253,7 @@ export default function HowItWorks() {
                   onClick={() => setUserPaused((value) => !value)}
                   aria-label={userPaused ? "Play the steps" : "Pause the steps"}
                   aria-pressed={userPaused}
-                  className="flex h-8 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 text-[10.5px] font-semibold text-slate-400 transition-colors hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
+                  className="flex h-11 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 text-xs font-semibold text-slate-400 transition-colors hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
                 >
                   <PlayPauseIcon paused={userPaused} />
                   {userPaused ? "Play" : "Pause"}
@@ -296,7 +294,7 @@ export default function HowItWorks() {
                         <Icon name={item.icon} className="h-6 w-6" />
                       </span>
 
-                      <p className="mt-6 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
+                      <p className="mt-6 text-xs font-bold uppercase tracking-[0.16em] text-slate-400">
                         Step {item.number}
                       </p>
                       <h3 className="mt-1 text-[22px] font-bold leading-tight tracking-[-0.02em] text-white sm:text-2xl">
@@ -305,7 +303,7 @@ export default function HowItWorks() {
                       <p className="mt-2.5 max-w-md text-[13px] leading-relaxed text-slate-400">
                         {item.description}
                       </p>
-                      <p className="mt-4 flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+                      <p className="mt-4 flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
                         <Icon name="check" className="h-3.5 w-3.5 text-emerald-400" />
                         {item.detail}
                       </p>

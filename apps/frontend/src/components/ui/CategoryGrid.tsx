@@ -1,14 +1,10 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ALL_CAMPUSES } from "@/lib/campuses";
 import { CATEGORIES, type CategoryArt } from "@/lib/categories";
 import { useCampus } from "@/lib/use-campus";
-
-interface CategoryGridProps {
-  items?: { categoryName: string; campusName?: string }[];
-}
 
 function CategoryIllustration({ type }: { type: CategoryArt }) {
   const prefix = `category-${type}`;
@@ -159,7 +155,7 @@ function CategoryIllustration({ type }: { type: CategoryArt }) {
   );
 }
 
-export default function CategoryGrid({ items = [] }: CategoryGridProps) {
+export default function CategoryGrid() {
   const { campus } = useCampus();
   const isAllCampuses = campus === ALL_CAMPUSES;
 
@@ -167,7 +163,7 @@ export default function CategoryGrid({ items = [] }: CategoryGridProps) {
     <section className="py-12">
       <div className="mb-7 flex items-end justify-between gap-4 border-b border-white/[0.08] pb-4">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-blue-300">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-300">
             Find what you need
           </p>
           <h2 className="mt-1 text-xl font-bold tracking-tight text-white sm:text-2xl">
@@ -176,7 +172,7 @@ export default function CategoryGrid({ items = [] }: CategoryGridProps) {
         </div>
         <Link
           href="/categories"
-          className="shrink-0 text-[12px] font-semibold text-red-300 transition-colors hover:text-red-200"
+          className="shrink-0 text-sm font-semibold text-red-300 transition-colors hover:text-red-200"
         >
           All categories →
         </Link>
@@ -184,11 +180,6 @@ export default function CategoryGrid({ items = [] }: CategoryGridProps) {
 
       <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
         {CATEGORIES.map((category) => {
-          const count = items.filter(
-            (item) =>
-              item.categoryName === category.name &&
-              (isAllCampuses || !item.campusName || item.campusName === campus),
-          ).length;
           const params = new URLSearchParams({ category: category.name });
           if (!isAllCampuses) params.set("campus", campus);
 
@@ -211,15 +202,7 @@ export default function CategoryGrid({ items = [] }: CategoryGridProps) {
                 <span className="block text-[12.5px] font-semibold leading-snug text-slate-100 group-hover:text-white sm:text-[13.5px]">
                   {category.name}
                 </span>
-                <span
-                  className={`mt-1 block text-[10.5px] ${
-                    count > 0 ? category.theme.text : "text-slate-400"
-                  }`}
-                >
-                  {count > 0
-                    ? `${count} live ${count === 1 ? "listing" : "listings"}`
-                    : "No listings yet"}
-                </span>
+                <span className="mt-1 block text-xs text-slate-400">Browse listings →</span>
               </span>
             </Link>
           );
