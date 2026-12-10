@@ -739,7 +739,7 @@ export default function SiteHeader() {
                   aria-haspopup="dialog"
                   aria-controls="saved-menu"
                   aria-expanded={openMenu === "saved"}
-                  className={`relative flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
+                  className={`relative flex h-11 w-11 items-center justify-center rounded-lg transition-colors ${
                     openMenu === "saved"
                       ? "bg-white/10 text-white"
                       : "text-slate-400 hover:bg-white/[0.06] hover:text-white"
@@ -763,7 +763,7 @@ export default function SiteHeader() {
                   aria-haspopup="dialog"
                   aria-controls="messages-menu"
                   aria-expanded={openMenu === "messages"}
-                  className={`relative flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
+                  className={`relative flex h-11 w-11 items-center justify-center rounded-lg transition-colors ${
                     openMenu === "messages"
                       ? "bg-white/10 text-white"
                       : "text-slate-400 hover:bg-white/[0.06] hover:text-white"
@@ -787,7 +787,7 @@ export default function SiteHeader() {
                   aria-haspopup="dialog"
                   aria-controls="notifications-menu"
                   aria-expanded={openMenu === "notifications"}
-                  className={`relative flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
+                  className={`relative flex h-11 w-11 items-center justify-center rounded-lg transition-colors ${
                     openMenu === "notifications"
                       ? "bg-white/10 text-white"
                       : "text-slate-400 hover:bg-white/[0.06] hover:text-white"
@@ -844,7 +844,7 @@ export default function SiteHeader() {
               aria-label="Open menu"
               aria-expanded={drawerOpen}
               aria-controls="mobile-menu"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-slate-200 transition-colors hover:bg-white/10 hover:text-white lg:hidden"
+              className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-slate-200 transition-colors hover:bg-white/10 hover:text-white lg:hidden"
             >
               <Icon name="menu" className="h-5 w-5" />
             </button>
@@ -902,7 +902,7 @@ export default function SiteHeader() {
                 data-drawer-close
                 onClick={closeAll}
                 aria-label="Close menu"
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.05] text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
+                className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/10 bg-white/[0.05] text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
               >
                 <Icon name="close" className="h-4 w-4" />
               </button>

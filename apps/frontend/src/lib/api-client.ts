@@ -44,6 +44,7 @@ export interface AdvertSearchParams {
 export interface AdvertSearchResult {
   items: AdvertSummaryDto[];
   meta: PaginationMeta;
+  isDemo?: boolean;
 }
 
 export async function getPublicPlatformConfig(): Promise<PublicPlatformConfig> {
@@ -119,6 +120,7 @@ export async function searchAdverts(
   return {
     items: filtered.slice(start, start + limit),
     meta: { page, limit, total, totalPages },
+    isDemo: true,
   };
 }
 

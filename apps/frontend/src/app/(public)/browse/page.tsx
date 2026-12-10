@@ -1,4 +1,4 @@
-﻿import { Metadata } from "next";
+import { Metadata } from "next";
 import Link from "next/link";
 import { searchAdverts } from "@/lib/api-client";
 import { ProductCard } from "@/components/ui";
@@ -74,7 +74,7 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
   const maxPrice = first(params.maxPrice);
   const page = Math.max(1, Number(params.page) || 1);
 
-  const { items, meta } = await searchAdverts({
+  const { items, meta, isDemo } = await searchAdverts({
     q: q || undefined,
     categoryId: category || undefined,
     campusId: campus || undefined,
@@ -118,6 +118,7 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
     <div className="min-h-screen bg-nca-canvas">
       <section className="border-b border-white/[0.06] bg-nca-canvas">
         <div className="mx-auto max-w-7xl px-4 pb-8 pt-9 sm:px-6 sm:pt-12 lg:px-8">
+          {isDemo && <p role="status" className="mb-5 rounded-xl border border-amber-300/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-100">Live listings are unavailable. These are example listings, not live adverts.</p>}
           <nav aria-label="Breadcrumb" className="text-[11px] text-slate-400">
             <Link href="/" className="hover:text-white">
               Home
