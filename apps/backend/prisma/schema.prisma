@@ -1,0 +1,448 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// ENUMS
+// ==========================================
+
+enum UserRole {
+  STUDENT
+  SELLER
+  BUSINESS
+  MODERATOR
+  FINANCE
+  SUPER_ADMIN
+}
+
+enum UserStatus {
+  PENDING_VERIFICATION
+  ACTIVE
+  SUSPENDED
+  BLOCKED
+}
+
+enum InstitutionType {
+  FEDERAL_UNIVERSITY
+  STATE_UNIVERSITY
+  PRIVATE_UNIVERSITY
+  POLYTECHNIC
+  COLLEGE_OF_EDUCATION
+}
+
+enum AdvertStatus {
+  PENDING_REVIEW
+  ACTIVE
+  SOLD
+  EXPIRED
+  HIDDEN
+  REJECTED
+  REMOVED
+}
+
+enum ReportStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+enum PaymentStatus {
+  PENDING
+  AWAITING_VERIFICATION
+  APPROVED
+  ACTIVE
+  EXPIRED
+  REJECTED
+  REFUNDED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  MANUAL_TRANSFER
+  PAYSTACK
+  FLUTTERWAVE
+}
+
+enum RevenuePurpose {
+  FEATURED_ADVERT
+  PAID_PROMOTION
+  PREMIUM_SUBSCRIPTION
+  SPONSORED_AD
+  STOREFRONT
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAUSED
+  EXPIRED
+  CANCELLED
+}
+
+// ==========================================
+// CORE MARKETPLACE ENTITIES
+// ==========================================
+
+model User {
+  id                  String     @id @default(uuid())
+  email               String     @unique
+  phone               String     @unique
+  whatsappNumber      String?
+  passwordHash        String
+  fullName            String
+  avatarUrl           String?
+  role                UserRole   @default(STUDENT)
+  status              UserStatus @default(PENDING_VERIFICATION)
+  emailVerifiedAt     DateTime?
+  phoneVerifiedAt     DateTime?
+  isVerifiedStudent   Boolean    @default(false)
+  isTrustedSeller     Boolean    @default(false)
+  isPremium           Boolean    @default(false)
+  twoFactorEnabled    Boolean    @default(false)
+  twoFactorSecret     String?
+  institutionId       String?
+  campusId            String?
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+
+  institution         Institution?   @relation(fields: [institutionId], references: [id])
+  campus              Campus?        @relation(fields: [campusId], references: [id])
+  adverts             Advert[]
+  reportsSubmitted    Report[]       @relation("Reporter")
+  subscriptions       Subscription[]
+  storefront          Storefront?
+  sponsoredAds        SponsoredAd[]
+  payments            Payment[]
+  auditLogs           AuditLog[]
+
+  @@index([institutionId, campusId])
+  @@index([status, role])
+}
+
+model State {
+  id           String        @id @default(uuid())
+  name         String        @unique
+  code         String        @unique
+  institutions Institution[]
+}
+
+model Institution {
+  id        String          @id @default(uuid())
+  name      String
+  shortName String?
+  slug      String          @unique
+  type      InstitutionType
+  stateId   String
+  isPilot   Boolean         @default(false)
+  isActive  Boolean         @default(true)
+
+  state     State           @relation(fields: [stateId], references: [id])
+  campuses  Campus[]
+  users     User[]
+  adverts   Advert[]
+
+  @@index([stateId, isActive])
+}
+
+model Campus {
+  id            String      @id @default(uuid())
+  name          String
+  slug          String
+  institutionId String
+  isActive      Boolean     @default(true)
+
+  institution   Institution @relation(fields: [institutionId], references: [id])
+  users         User[]
+  adverts       Advert[]
+
+  @@unique([institutionId, slug])
+}
+
+model Category {
+  id        String     @id @default(uuid())
+  name      String
+  slug      String     @unique
+  icon      String?
+  parentId  String?
+  sortOrder Int        @default(0)
+  isActive  Boolean    @default(true)
+
+  parent    Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children  Category[] @relation("CategoryTree")
+  adverts   Advert[]
+
+  @@index([parentId, isActive])
+}
+
+model Advert {
+  id            String        @id @default(uuid())
+  slug          String        @unique
+  title         String
+  description   String
+  priceNgn      Decimal       @db.Decimal(12, 2)
+  isNegotiable  Boolean       @default(true)
+  status        AdvertStatus  @default(PENDING_REVIEW)
+  isFeatured    Boolean       @default(false)
+  featuredUntil DateTime?
+  expiresAt     DateTime
+  viewsCount    Int           @default(0)
+  contactClicks Int           @default(0)
+
+  sellerId      String
+  categoryId    String
+  institutionId String
+  campusId      String
+
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  seller        User          @relation(fields: [sellerId], references: [id])
+  category      Category      @relation(fields: [categoryId], references: [id])
+  institution   Institution   @relation(fields: [institutionId], references: [id])
+  campus        Campus        @relation(fields: [campusId], references: [id])
+  images        AdvertImage[]
+  reports       Report[]
+  promotions    Promotion[]
+
+  @@index([status, isFeatured, createdAt])
+  @@index([categoryId, institutionId, campusId])
+  @@index([sellerId, status])
+}
+
+model AdvertImage {
+  id        String   @id @default(uuid())
+  advertId  String
+  url       String
+  objectKey String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  advert    Advert   @relation(fields: [advertId], references: [id], onDelete: Cascade)
+
+  @@index([advertId])
+}
+
+model Report {
+  id          String       @id @default(uuid())
+  advertId    String
+  reporterId  String?
+  reason      String
+  details     String?
+  status      ReportStatus @default(OPEN)
+  resolvedBy  String?
+  resolvedAt  DateTime?
+  createdAt   DateTime     @default(now())
+
+  advert      Advert       @relation(fields: [advertId], references: [id])
+  reporter    User?        @relation("Reporter", fields: [reporterId], references: [id])
+
+  @@index([status, createdAt])
+}
+
+model BlockedPhone {
+  id        String   @id @default(uuid())
+  phone     String   @unique
+  reason    String
+  blockedBy String
+  createdAt DateTime @default(now())
+}
+
+// ==========================================
+// MONETIZATION & REVENUE-READY ENTITIES (9.4.2)
+// ==========================================
+
+model Plan {
+  id                  String         @id @default(uuid())
+  name                String         @unique
+  priceNgn            Decimal        @db.Decimal(12, 2)
+  billingDays         Int            // e.g., 30 (monthly), 120 (semester), 365 (yearly)
+  maxActiveAdverts    Int?           // null = unlimited
+  boostDiscountPct    Int            @default(0)
+  includesStorefront  Boolean        @default(false)
+  benefitsJson        Json
+  isActive            Boolean        @default(true)
+  createdAt           DateTime       @default(now())
+
+  subscriptions       Subscription[]
+}
+
+model Subscription {
+  id         String             @id @default(uuid())
+  userId     String
+  planId     String
+  startsAt   DateTime
+  endsAt     DateTime
+  status     SubscriptionStatus @default(ACTIVE)
+  autoRenew  Boolean            @default(false)
+  paymentId  String?
+  createdAt  DateTime           @default(now())
+
+  user       User               @relation(fields: [userId], references: [id])
+  plan       Plan               @relation(fields: [planId], references: [id])
+
+  @@index([userId, status, endsAt])
+}
+
+model PromotionType {
+  id                String      @id @default(uuid())
+  name              String      @unique
+  placement         String      // e.g. TOP_OF_CATEGORY, HOMEPAGE_SPOTLIGHT, URGENT_BADGE
+  pricePerDuration  Json        // e.g. {"3": 500, "7": 1000, "14": 1800}
+  isActive          Boolean     @default(true)
+
+  promotions        Promotion[]
+}
+
+model Promotion {
+  id              String        @id @default(uuid())
+  advertId        String
+  promotionTypeId String
+  startsAt        DateTime
+  endsAt          DateTime
+  status          PaymentStatus @default(PENDING)
+  paymentId       String?
+  createdAt       DateTime      @default(now())
+
+  advert          Advert        @relation(fields: [advertId], references: [id])
+  promotionType   PromotionType @relation(fields: [promotionTypeId], references: [id])
+
+  @@index([status, endsAt])
+}
+
+model AdSlot {
+  id             String        @id @default(uuid())
+  name           String        @unique
+  location       String        // HOMEPAGE_BANNER, CATEGORY_BANNER, SEARCH_SPONSORED
+  dimensions     String
+  priceNgn       Decimal       @db.Decimal(12, 2)
+  maxConcurrent  Int           @default(1)
+  isActive       Boolean       @default(true)
+
+  sponsoredAds   SponsoredAd[]
+}
+
+model SponsoredAd {
+  id           String        @id @default(uuid())
+  advertiserId String
+  adSlotId     String
+  title        String
+  creativeUrl  String
+  targetUrl    String
+  startsAt     DateTime
+  endsAt       DateTime
+  status       PaymentStatus @default(PENDING)
+  viewsCount   Int           @default(0)
+  clicksCount  Int           @default(0)
+  paymentId    String?
+  createdAt    DateTime      @default(now())
+
+  advertiser   User          @relation(fields: [advertiserId], references: [id])
+  adSlot       AdSlot        @relation(fields: [adSlotId], references: [id])
+
+  @@index([adSlotId, status, startsAt, endsAt])
+}
+
+model Storefront {
+  id          String   @id @default(uuid())
+  ownerId     String   @unique
+  slug        String   @unique
+  name        String
+  description String?
+  logoUrl     String?
+  bannerUrl   String?
+  socialLinks Json?
+  isActive    Boolean  @default(true)
+  isPaused    Boolean  @default(false) // paused on subscription expiry (Q10)
+  createdAt   DateTime @default(now())
+
+  owner       User     @relation(fields: [ownerId], references: [id])
+}
+
+model Payment {
+  id            String         @id @default(uuid())
+  payerId       String
+  amountNgn     Decimal        @db.Decimal(12, 2)
+  currency      String         @default("NGN")
+  purpose       RevenuePurpose
+  targetEntityId String
+  method        PaymentMethod  @default(MANUAL_TRANSFER)
+  reference     String         @unique
+  proofUrl      String?
+  status        PaymentStatus  @default(PENDING)
+  approvedBy    String?
+  approvedAt    DateTime?
+  notes         String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  payer         User           @relation(fields: [payerId], references: [id])
+  ledgerEntries RevenueLedger[]
+
+  @@index([status, method, createdAt])
+  @@index([payerId])
+}
+
+model RevenueLedger {
+  id         String         @id @default(uuid())
+  paymentId  String
+  category   RevenuePurpose
+  amountNgn  Decimal        @db.Decimal(12, 2) // negative for refunds
+  entryType  String         // CREDIT | REFUND | ADJUSTMENT
+  recordedAt DateTime       @default(now())
+
+  payment    Payment        @relation(fields: [paymentId], references: [id])
+
+  @@index([category, recordedAt])
+}
+
+model Coupon {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  discountPct Int
+  appliesTo   String   // ALL | FEATURED_ADVERT | PREMIUM_SUBSCRIPTION | SPONSORED_AD
+  expiresAt   DateTime
+  usageLimit  Int
+  usedCount   Int      @default(0)
+  isActive    Boolean  @default(true)
+}
+
+// ==========================================
+// SETTINGS, CONTENT & AUDIT TRAIL
+// ==========================================
+
+model Setting {
+  key         String   @id
+  valueJson   Json
+  lastChangedBy String?
+  updatedAt   DateTime @updatedAt
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  adminId    String
+  action     String
+  entityType String
+  entityId   String?
+  oldValue   Json?
+  newValue   Json?
+  createdAt  DateTime @default(now())
+
+  admin      User     @relation(fields: [adminId], references: [id])
+
+  @@index([adminId, createdAt])
+  @@index([entityType, entityId])
+}
+
+model SiteContent {
+  id        String   @id @default(uuid())
+  slug      String   @unique // e.g., terms, privacy, prohibited-items, safety-tips, hero-banner
+  title     String
+  body      String
+  isActive  Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+}

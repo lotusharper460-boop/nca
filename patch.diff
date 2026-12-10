@@ -1,0 +1,197 @@
+*** Begin Patch
+*** Update File: apps/frontend/src/app/(public)/page.tsx
+@@ -16,42 +16,77 @@
+   ]);
+ 
+   const featuredEnabled = config.features[FeatureSwitchKey.FEATURED_ADVERTS];
+ 
+   return (
+-    <div className="max-w-6xl mx-auto px-4 py-6 space-y-8">
+-      {/* Mobile-first Search Hero */}
+-      <section className="bg-nca-black text-nca-white rounded-xl p-6 space-y-4">
+-        <h1 className="text-2xl sm:text-3xl font-bold">
+-          Buy &amp; Sell Across Nigerian Campuses
+-        </h1>
+-        <p className="text-sm text-gray-300">
+-          Connect directly with student sellers via WhatsApp or phone.
+-        </p>
+-        <form action="/" method="GET" className="flex flex-col sm:flex-row gap-2">
+-          <input
+-            type="search"
+-            name="q"
+-            placeholder="Search phones, textbooks, hostels, services..."
+-            className="flex-1 rounded-lg px-4 py-3 text-nca-black bg-nca-white"
+-          />
+-          <button
+-            type="submit"
+-            className="bg-nca-red hover:bg-nca-red-dark text-nca-white font-semibold px-6 py-3 rounded-lg"
+-          >
+-            Search
+-          </button>
+-        </form>
++    <div className="bg-nca-black min-h-screen text-white">
++      <div className="max-w-6xl mx-auto px-4 py-12 space-y-16">
++        {/* Hero Section */}
++        <section className="text-center space-y-6 pt-10">
++          <h1 className="text-5xl font-bold">
++            Buy. Sell. Connect. <span className="text-nca-red">Across Campuses.</span>
++          </h1>
++          <p className="text-xl text-gray-400 max-w-2xl mx-auto">
++            The student marketplace connecting buyers and sellers across Nigerian campuses.
++          </p>
++          
++          <div className="flex justify-center gap-4 mt-8">
++            <button className="bg-nca-red hover:bg-nca-red-dark text-white px-8 py-3 rounded-lg font-medium text-lg">
++              Get Started
++            </button>
++            <Link href="/browse" className="text-nca-blue px-8 py-3 font-medium text-lg flex items-center hover:underline">
++              Browse Campuses
++            </Link>
++          </div>
++        </section>
++
++        {/* Categories Grid */}
++        <section className="space-y-6">
++          <h2 className="text-2xl font-bold">Explore Categories</h2>
++          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
++            {V1_CATEGORIES.map((category) => (
++              <Link
++                key={category}
++                href={/?category=}
++                className="p-6 bg-white text-nca-black rounded-lg shadow-sm hover:shadow-md transition-shadow text-center flex flex-col items-center"
++              >
++                <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mb-3">
++                  {/* Placeholder for icon */}
++                  ??
++                </div>
++                <h3 className="font-medium">{category}</h3>
++              </Link>
++            ))}
++          </div>
++        </section>
++
++        {/* Promotional Banners */}
++        <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
++          {[
++            { title: "Limited Campus Offer", desc: "Get featured listings for 3 days at 50% off", bg: "bg-nca-red" },
++            { title: "New Campus Listings", desc: "Fresh products from your fellow students", bg: "bg-gray-800" },
++            { title: "Top Campus Deals", desc: "Best prices on popular items across campuses", bg: "bg-gray-800" },
++          ].map((promo) => (
++            <div key={promo.title} className={${promo.bg} p-6 rounded-lg space-y-2}>
++              <h3 className="text-xl font-bold">{promo.title}</h3>
++              <p className="text-sm text-gray-200">{promo.desc}</p>
++              <button className="text-sm font-semibold pt-2 underline">Explore</button>
++            </div>
++          ))}
++        </section>
++
++        {/* Latest Adverts */}
++        <section className="space-y-6">
++          <div className="flex items-center justify-between">
++            <h2 className="text-2xl font-bold">Latest Campus Adverts</h2>
++          </div>
++
++          {items.length === 0 ? (
++            <div className="border border-dashed border-gray-700 rounded-xl p-8 text-center text-gray-400">
++              No listings loaded yet.
++            </div>
++          ) : (
++            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6">
++              {items.map((advert) => (
++                <div
++                  key={advert.id}
++                  className="rounded-lg overflow-hidden bg-white text-nca-black"
++                >
++                  <div className="aspect-[4/3] bg-gray-200 relative">
++                    {featuredEnabled && advert.isFeatured && (
++                      <span className="absolute top-2 left-2 bg-nca-red text-white text-xs font-semibold px-2 py-0.5 rounded">
++                        Featured
++                      </span>
++                    )}
++                  </div>
++                  <div className="p-4 space-y-2">
++                    <h3 className="font-medium line-clamp-1">{advert.title}</h3>
++                    <p className="text-sm text-gray-600">{advert.campusName}</p>
++                    <div className="flex justify-between items-center pt-2">
++                      <span className="text-lg font-bold text-nca-red">
++                        ?{advert.priceNgn.toLocaleString()}
++                      </span>
++                    </div>
++                    <button className="w-full bg-nca-red text-white py-2 rounded-lg font-medium mt-2 hover:bg-nca-red-dark">
++                      Contact Seller
++                    </button>
++                  </div>
++                </div>
++              ))}
++            </div>
++          )}
++        </section>
++      </div>
++    </div>
+-      </section>
+-
+-      {/* Categories Grid */}
+-      <section className="space-y-3">
+-        <h2 className="text-lg font-bold">Categories</h2>
+-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+-          {V1_CATEGORIES.map((category) => (
+-            <Link
+-              key={category}
+-              href={/?category=}
+-              className="border border-gray-200 rounded-lg p-3 text-sm font-medium hover:border-nca-red transition"
+-            >
+-              {category}
+-            </Link>
+-          ))}
+-        </div>
+-      </section>
+-
+-      {/* Latest / Featured Adverts */}
+-      <section className="space-y-3">
+-        <div className="flex items-center justify-between">
+-          <h2 className="text-lg font-bold">Latest Campus Adverts</h2>
+-          <span className="text-xs text-nca-blue font-medium">
+-            {config.currencySymbol} Naira · Direct Contact
+-          </span>
+-        </div>
+-
+-        {items.length === 0 ? (
+-          <div className="border border-dashed border-gray-300 rounded-xl p-8 text-center text-sm text-gray-600">
+-            No listings loaded yet. Start the backend API to display live campus
+-            adverts.
+-          </div>
+-        ) : (
+-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+-            {items.map((advert) => (
+-              <Link
+-                key={advert.id}
+-                href={/adverts/}
+-                className="border border-gray-200 rounded-lg overflow-hidden bg-nca-white hover:shadow-sm transition"
+-              >
+-                <div className="aspect-[4/3] bg-gray-100 relative">
+-                  {featuredEnabled && advert.isFeatured && (
+-                    <span className="absolute top-2 left-2 bg-nca-red text-nca-white text-xs font-semibold px-2 py-0.5 rounded">
+-                      Featured
+-                    </span>
+-                  )}
+-                </div>
+-                <div className="p-3 space-y-1">
+-                  <p className="font-semibold text-sm line-clamp-2">
+-                    {advert.title}
+-                  </p>
+-                  <p className="text-nca-red font-bold text-sm">
+-                    ₦{advert.priceNgn.toLocaleString()}
+-                  </p>
+-                  <p className="text-xs text-gray-500 truncate">
+-                    {advert.institutionName} · {advert.campusName}
+-                  </p>
+-                </div>
+-              </Link>
+-            ))}
+-          </div>
+-        )}
+-      </section>
+-    </div>
+   );
+ }
+*** End Patch

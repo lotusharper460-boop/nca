@@ -1,0 +1,16 @@
+{
+  "name": "NCA Campus Market",
+  "short_name": "NCA Market",
+  "description": "Buy. Sell. Connect. Across Campuses.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#D92323",
+  "icons": [
+    {
+      "src": "/images/nca-logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

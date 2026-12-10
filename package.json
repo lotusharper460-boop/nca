@@ -1,0 +1,17 @@
+{
+  "name": "nca-campus-market",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NCA Campus Market — Modular Monolith (Next.js + NestJS + PostgreSQL + Redis)",
+  "scripts": {
+    "dev:backend": "pnpm --filter @nca/backend dev",
+    "dev:frontend": "pnpm --filter @nca/frontend dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  }
+}
