@@ -92,8 +92,8 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
     const next = new URLSearchParams();
     const values = {
       q,
-      category: params.categoryId ? "" : category,
-      campus: params.campusId ? "" : campus,
+      ...(params.categoryId ? { categoryId: category } : { category }),
+      ...(params.campusId ? { campusId: campus } : { campus }),
       minPrice,
       maxPrice,
       ...overrides,
@@ -129,9 +129,6 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
 
           <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-blue-300">
-                Campus marketplace
-              </p>
               <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
                 {heading}
               </h1>
@@ -154,14 +151,23 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
       </section>
 
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        <form
+        <details className="group rounded-2xl border border-white/10 bg-nca-card">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-4 py-3 text-sm font-semibold text-white hover:bg-white/[0.04] [&::-webkit-details-marker]:hidden sm:px-5">
+            <span className="flex items-center gap-3">
+              <svg aria-hidden="true" className="h-5 w-5 text-blue-300" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M7 12h10m-7 5h4" /></svg>
+              Search &amp; filters
+              {hasFilters && <span className="rounded-full bg-blue-400/10 px-2.5 py-1 text-xs text-blue-200">{[q, category, campus, minPrice, maxPrice].filter(Boolean).length} active</span>}
+            </span>
+            <svg aria-hidden="true" className="h-5 w-5 shrink-0 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="m6 9 6 6 6-6" /></svg>
+          </summary>
+          <form
           action="/browse"
           method="get"
-          className="rounded-2xl border border-white/10 bg-nca-card p-3 sm:p-4"
+          className="border-t border-white/10 p-4 sm:p-5"
         >
           <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_130px_130px_auto] lg:items-end">
             <label className="block">
-              <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+              <span className="mb-1.5 block text-xs font-bold uppercase tracking-[0.1em] text-slate-300">
                 Search
               </span>
               <input
@@ -170,18 +176,18 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
                 defaultValue={q}
                 placeholder="Textbook, laptop, room..."
                 autoComplete="off"
-                className="h-10 w-full rounded-xl border border-white/10 bg-[#0A1020] px-3 text-[12.5px] text-white placeholder:text-slate-500 focus:border-blue-400/60 focus:outline-none"
+                className="h-11 w-full rounded-xl border border-white/10 bg-[#0A1020] px-3 text-sm text-white placeholder:text-slate-400 focus:border-blue-400/60 focus:outline-none"
               />
             </label>
 
             <label className="block">
-              <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+              <span className="mb-1.5 block text-xs font-bold uppercase tracking-[0.1em] text-slate-300">
                 Category
               </span>
               <select
                 name="category"
                 defaultValue={category}
-                className="h-10 w-full rounded-xl border border-white/10 bg-[#0A1020] px-2.5 text-[12.5px] text-slate-200 focus:border-blue-400/60 focus:outline-none"
+                className="h-11 w-full rounded-xl border border-white/10 bg-[#0A1020] px-2.5 text-sm text-slate-200 focus:border-blue-400/60 focus:outline-none"
               >
                 <option value="">All categories</option>
                 {CATEGORIES.map((item) => (
@@ -193,13 +199,13 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
             </label>
 
             <label className="block">
-              <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+              <span className="mb-1.5 block text-xs font-bold uppercase tracking-[0.1em] text-slate-300">
                 Campus
               </span>
               <select
                 name="campus"
                 defaultValue={campus}
-                className="h-10 w-full rounded-xl border border-white/10 bg-[#0A1020] px-2.5 text-[12.5px] text-slate-200 focus:border-blue-400/60 focus:outline-none"
+                className="h-11 w-full rounded-xl border border-white/10 bg-[#0A1020] px-2.5 text-sm text-slate-200 focus:border-blue-400/60 focus:outline-none"
               >
                 <option value="">All campuses</option>
                 {CAMPUSES.filter((item) => item.name !== ALL_CAMPUSES).map((item) => (
@@ -211,7 +217,7 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
             </label>
 
             <label className="block">
-              <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+              <span className="mb-1.5 block text-xs font-bold uppercase tracking-[0.1em] text-slate-300">
                 Min price
               </span>
               <input
@@ -221,12 +227,12 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
                 inputMode="numeric"
                 defaultValue={minPrice}
                 placeholder="₦0"
-                className="h-10 w-full rounded-xl border border-white/10 bg-[#0A1020] px-3 text-[12.5px] text-white placeholder:text-slate-500 focus:border-blue-400/60 focus:outline-none"
+                className="h-11 w-full rounded-xl border border-white/10 bg-[#0A1020] px-3 text-sm text-white placeholder:text-slate-400 focus:border-blue-400/60 focus:outline-none"
               />
             </label>
 
             <label className="block">
-              <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+              <span className="mb-1.5 block text-xs font-bold uppercase tracking-[0.1em] text-slate-300">
                 Max price
               </span>
               <input
@@ -236,43 +242,46 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
                 inputMode="numeric"
                 defaultValue={maxPrice}
                 placeholder="Any"
-                className="h-10 w-full rounded-xl border border-white/10 bg-[#0A1020] px-3 text-[12.5px] text-white placeholder:text-slate-500 focus:border-blue-400/60 focus:outline-none"
+                className="h-11 w-full rounded-xl border border-white/10 bg-[#0A1020] px-3 text-sm text-white placeholder:text-slate-400 focus:border-blue-400/60 focus:outline-none"
               />
             </label>
 
             <button
               type="submit"
-              className="h-10 rounded-xl bg-nca-red px-4 text-[12.5px] font-bold text-white transition-colors hover:bg-nca-red-dark"
+              className="h-11 rounded-xl bg-nca-red px-4 text-sm font-bold text-white transition-colors hover:bg-nca-red-dark"
             >
               Apply
             </button>
           </div>
 
+        </form>
+        </details>
+
           {hasFilters && (
-            <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/[0.06] pt-3">
-              <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+            <div aria-label="Active filters" className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="text-xs font-bold uppercase tracking-[0.1em] text-slate-400">
                 Active filters
               </span>
               {q && (
                 <Link
                   href={hrefWith({ q: "" })}
-                  className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] text-slate-300 hover:bg-white/[0.08] hover:text-white"
+                  className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-slate-200 hover:bg-white/[0.08] hover:text-white"
                 >
                   “{q}” ×
                 </Link>
               )}
               {category && (
                 <Link
-                  href={hrefWith({ category: "" })}
-                  className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] text-slate-300 hover:bg-white/[0.08] hover:text-white"
+                  href={hrefWith({ category: "", categoryId: "" })}
+                  className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-slate-200 hover:bg-white/[0.08] hover:text-white"
                 >
                   {categoryLabel(category)} ×
                 </Link>
               )}
               {campus && (
                 <Link
-                  href={hrefWith({ campus: "" })}
-                  className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] text-slate-300 hover:bg-white/[0.08] hover:text-white"
+                  href={hrefWith({ campus: "", campusId: "" })}
+                  className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-slate-200 hover:bg-white/[0.08] hover:text-white"
                 >
                   {campusLabel(campus)} ×
                 </Link>
@@ -280,7 +289,7 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
               {minPrice && (
                 <Link
                   href={hrefWith({ minPrice: "" })}
-                  className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] text-slate-300 hover:bg-white/[0.08] hover:text-white"
+                  className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-slate-200 hover:bg-white/[0.08] hover:text-white"
                 >
                   Min ₦{minPrice} ×
                 </Link>
@@ -288,20 +297,19 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
               {maxPrice && (
                 <Link
                   href={hrefWith({ maxPrice: "" })}
-                  className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] text-slate-300 hover:bg-white/[0.08] hover:text-white"
+                  className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-slate-200 hover:bg-white/[0.08] hover:text-white"
                 >
                   Max ₦{maxPrice} ×
                 </Link>
               )}
               <Link
                 href="/browse"
-                className="ml-auto text-[11px] font-semibold text-blue-300 hover:text-blue-200"
+                className="ml-auto text-sm font-semibold text-blue-300 hover:text-blue-200"
               >
                 Clear all
               </Link>
             </div>
           )}
-        </form>
 
         <div className="mt-6" aria-live="polite">
           {items.length === 0 ? (
