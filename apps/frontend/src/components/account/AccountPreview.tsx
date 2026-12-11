@@ -47,7 +47,7 @@ export default function AccountPreview() {
 
   return <>
     <section aria-labelledby="account-access-title" className="flex w-full flex-col items-center text-center">
-      <Link href="/" aria-label="NCA Campus Market home" className="inline-flex items-center gap-2.5"><NcaLogo alt="" width={48} height={48} className="h-12 w-12 object-contain" /><span className="text-base font-bold tracking-tight text-white">NCA Campus <span className="text-nca-red">Market</span></span></Link>
+      <Link href="/" aria-label="NCA Campus Market home" className="inline-flex flex-col items-center gap-2"><NcaLogo alt="" width={104} height={104} className="h-24 w-24 object-contain sm:h-[104px] sm:w-[104px]" /><span className="text-lg font-bold tracking-tight text-white">NCA Campus <span className="text-nca-red">Market</span></span></Link>
       <h1 id="account-access-title" className="mt-9 text-2xl font-bold tracking-tight text-white sm:text-3xl">{step === "done" ? "Your account" : step === "otp" ? "Confirm access" : mode === "signin" ? "Welcome back!" : "Create your account"}</h1>
       <p className="mt-2 text-sm leading-6 text-slate-400">{step === "done" ? "Pick up where you left off." : step === "otp" ? (provider === "email" ? "Continue with your account." : `Continue with your ${provider} account.`) : mode === "signin" ? "Sign in to continue to your account." : "Join your campus marketplace."}</p>
       {step !== "done" && <p role="note" className="mt-5 text-xs leading-5 text-slate-400">Preview only: sign-in and SMS aren’t connected. Use sample details, not real credentials.</p>}
