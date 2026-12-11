@@ -1,0 +1,55 @@
+import Link from "next/link";
+import type { AdvertSummaryDto } from "@nca/shared";
+import ProductImage from "./ProductImage";
+import SaveButton from "./SaveButton";
+
+interface Props {
+  advert: AdvertSummaryDto;
+  isDemo: boolean;
+}
+
+export default function BrowseProductCard({ advert, isDemo }: Props) {
+  const details = advert.listingDetails;
+  // Legacy fixtures contain non-condition values such as "Service" and "Yearly Rent".
+  const condition = ["new", "used", "uk used"].includes(advert.condition?.toLowerCase() ?? "")
+    ? advert.condition
+    : undefined;
+  const product = {
+    id: advert.id, slug: advert.slug, title: advert.title, price: advert.priceNgn,
+    campus: advert.campusName, category: advert.categoryName || "General",
+    image: advert.thumbnailUrl ?? undefined, isFeatured: advert.isFeatured,
+    isSponsored: advert.isSponsored, condition,
+  };
+
+  return (
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-nca-card transition-colors hover:border-white/20">
+      {!isDemo && <Link href={`/adverts/${advert.slug || advert.id}`} aria-label={`View ${advert.title}`} className="absolute inset-0 z-10 rounded-2xl" />}
+      <div className="relative aspect-[4/3] overflow-hidden bg-white/[0.04]">
+        <ProductImage src={product.image} alt={advert.title} />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
+        <div className="absolute left-3 top-3 z-20 flex flex-wrap gap-1.5">
+          {isDemo && <span className="rounded-md bg-slate-900/90 px-2 py-1 text-xs font-semibold text-white">Example</span>}
+          {!isDemo && advert.isSponsored && <span className="rounded-md bg-white/90 px-2 py-1 text-xs font-semibold text-slate-900">Sponsored</span>}
+          {!isDemo && advert.isFeatured && <span className="rounded-md bg-nca-red px-2 py-1 text-xs font-semibold text-white">Featured</span>}
+        </div>
+        {!isDemo && <div className="absolute right-3 top-3 z-20"><SaveButton product={product} /></div>}
+      </div>
+      <div className="pointer-events-none relative z-20 flex flex-1 flex-col p-4">
+        <p className="text-xs font-semibold text-blue-300">{product.category}</p>
+        <h2 className="mt-1.5 line-clamp-2 text-base font-bold leading-snug text-white">{advert.title}</h2>
+        <p className="mt-2 text-sm text-slate-300">{advert.campusName}</p>
+        {details?.summary && <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-300">{details.summary}</p>}
+        {(details?.listingType || condition) && (
+          <div className="mt-3 flex flex-wrap gap-2 text-xs text-slate-200">
+            {details?.listingType && <span className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-1">{details.listingType}</span>}
+            {condition && <span className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-1">Condition: {condition}</span>}
+          </div>
+        )}
+        <div className="mt-auto pt-4">
+          <p className="text-lg font-bold tracking-tight text-white">₦{advert.priceNgn.toLocaleString("en-NG")}{details?.pricePeriod && <span className="text-sm font-normal text-slate-300"> / {details.pricePeriod}</span>}</p>
+          {advert.isNegotiable !== undefined && <p className="mt-1 text-xs text-slate-300">{advert.isNegotiable ? "Negotiable" : "Fixed price"}</p>}
+        </div>
+      </div>
+    </article>
+  );
+}

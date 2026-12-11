@@ -12,6 +12,7 @@ export interface MockAdvertDetail extends AdvertSummaryDto {
 export const MOCK_ADVERTS: MockAdvertDetail[] = [
   {
     id: "adv-1",
+    listingDetails: { listingType: "For sale", summary: "128GB · 91% battery health" },
     slug: "iphone-13-128gb-uk-used-unilag",
     title: "iPhone 13 128GB (UK Used, Face ID Active)",
     priceNgn: 485000,
@@ -34,6 +35,7 @@ export const MOCK_ADVERTS: MockAdvertDetail[] = [
   },
   {
     id: "adv-2",
+    listingDetails: { listingType: "For sale", summary: "Core i5 · 16GB RAM · 512GB SSD" },
     slug: "hp-elitebook-840-g6-core-i5-oau",
     title: "HP EliteBook 840 G6 Core i5 16GB RAM / 512GB SSD",
     priceNgn: 360000,
@@ -56,6 +58,7 @@ export const MOCK_ADVERTS: MockAdvertDetail[] = [
   },
   {
     id: "adv-3",
+    listingDetails: { listingType: "For sale", summary: "Size 43 EU · Boxed" },
     slug: "nike-dunk-low-panda-sneakers-ui",
     title: "Nike Dunk Low Retro Sneakers (Size 43)",
     priceNgn: 45000,
@@ -78,6 +81,7 @@ export const MOCK_ADVERTS: MockAdvertDetail[] = [
   },
   {
     id: "adv-4",
+    listingDetails: { listingType: "For sale", summary: "7th edition · No torn pages" },
     slug: "engineering-mathematics-stroud-textbook-abu",
     title: "Engineering Mathematics by K.A. Stroud (7th Edition)",
     priceNgn: 8500,
@@ -100,6 +104,7 @@ export const MOCK_ADVERTS: MockAdvertDetail[] = [
   },
   {
     id: "adv-5",
+    listingDetails: { listingType: "Rent", pricePeriod: "year", summary: "Self-contained room · Akoka" },
     slug: "self-contain-hostel-space-akoka-unilag",
     title: "Spacious Self-Contain Room near UNILAG Gate",
     priceNgn: 350000,
@@ -122,6 +127,7 @@ export const MOCK_ADVERTS: MockAdvertDetail[] = [
   },
   {
     id: "adv-6",
+    listingDetails: { listingType: "For sale", summary: "90L · Used for one semester" },
     slug: "hisense-mini-fridge-90l-unn",
     title: "Hisense 90L Single Door Mini Fridge (Silver)",
     priceNgn: 115000,
@@ -144,6 +150,7 @@ export const MOCK_ADVERTS: MockAdvertDetail[] = [
   },
   {
     id: "adv-7",
+    listingDetails: { listingType: "For sale", summary: "One bowl · Rice, chicken & plantain · Hall delivery 12–6pm" },
     slug: "jollof-rice-and-grilled-chicken-bowl-oau",
     title: "Smoky Party Jollof & Grilled Chicken Bowl",
     priceNgn: 3500,
@@ -166,6 +173,7 @@ export const MOCK_ADVERTS: MockAdvertDetail[] = [
   },
   {
     id: "adv-8",
+    listingDetails: { listingType: "Service", summary: "Formatting, slides & design · Within 24 hours · Pricing basis unspecified" },
     slug: "graphic-design-flyers-and-assignment-typing-ui",
     title: "Fast Project Typing, Formatting & Graphic Design",
     priceNgn: 5000,

@@ -1,4 +1,4 @@
-﻿@tailwind base;
+@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
@@ -199,4 +199,9 @@ input.bare-input:focus-visible {
   border: 0 !important;
   outline: 0 !important;
   box-shadow: none !important;
+}
+
+/* Keep the browse results and footer visually connected on short pages. */
+main:has(.browse-page) + footer {
+  margin-top: 1.5rem;
 }
