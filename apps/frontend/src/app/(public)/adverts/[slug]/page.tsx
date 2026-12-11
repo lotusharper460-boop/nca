@@ -45,7 +45,7 @@ export default async function AdvertDetailPage({ params }: { params: Promise<{ s
   const specs = electronics ? Object.entries(advert.specifications ?? {}).filter(([key, value]) => allowedSpecs.includes(key) && typeof value === "string" && value.trim()) : [];
   const categoryId = advert.isDemo ? advert.categoryName : advert.categoryId;
   const [similarResult, sellerResult] = await Promise.all([
-    categoryId ? searchAdverts({ categoryId, limit: 8 }) : Promise.resolve(null),
+    categoryId ? searchAdverts(advert.isDemo ? { category: categoryId, limit: 8 } : { categoryId, limit: 8 }) : Promise.resolve(null),
     !advert.isDemo && advert.sellerId ? searchAdverts({ sellerId: advert.sellerId, limit: 8 }) : Promise.resolve(null),
   ]);
   const similar = similarResult && Boolean(similarResult.isDemo) === Boolean(advert.isDemo) ? similarResult.items.filter((item) => item.id !== advert.id).slice(0, 4) : [];

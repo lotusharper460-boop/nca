@@ -32,6 +32,8 @@ async function fetchApi<T>(path: string, init?: RequestInit): Promise<T> {
 export interface AdvertSearchParams {
   q?: string;
   categoryId?: string;
+  category?: string;
+  campus?: string;
   sellerId?: string;
   institutionId?: string;
   campusId?: string;
@@ -84,14 +86,15 @@ export async function searchAdverts(
   const filtered = MOCK_ADVERTS.filter((item) => {
     if (params.sellerId && item.sellerId !== params.sellerId) return false;
     if (
-      params.categoryId &&
-      item.categoryName.toLowerCase() !== params.categoryId.toLowerCase()
+      (params.category || params.categoryId) &&
+      item.categoryName.toLowerCase() !== (params.category || params.categoryId)?.toLowerCase()
     ) {
       return false;
     }
     if (
-      params.campusId &&
-      item.campusName.toLowerCase() !== params.campusId.toLowerCase()
+      (params.campus || params.campusId) &&
+      item.campusName.toLowerCase() !== (params.campus || params.campusId)?.toLowerCase() &&
+      item.institutionName.toLowerCase() !== (params.campus || params.campusId)?.toLowerCase()
     ) {
       return false;
     }

@@ -19,6 +19,11 @@ export class PostgresSearchAdapter implements SearchEnginePort {
     const where = {
       status: AdvertStatus.ACTIVE,
       ...(query.categoryId ? { categoryId: query.categoryId } : {}),
+      ...(query.category ? { category: { name: { equals: query.category, mode: 'insensitive' as const } } } : {}),
+      ...(query.campus ? { AND: [{ OR: [
+        { campus: { name: { equals: query.campus, mode: 'insensitive' as const } } },
+        { institution: { name: { equals: query.campus, mode: 'insensitive' as const } } },
+      ] }] } : {}),
       ...(query.sellerId ? { sellerId: query.sellerId } : {}),
       ...(query.institutionId ? { institutionId: query.institutionId } : {}),
       ...(query.campusId ? { campusId: query.campusId } : {}),
