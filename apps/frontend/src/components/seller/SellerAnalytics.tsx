@@ -33,6 +33,7 @@ export default function SellerAnalytics({ compact = false }: { compact?: boolean
   const areaPath = `${viewsPath} L290 112 L8 112 Z`;
   const best = [...items].sort((a, b) => b[comparison] - a[comparison]).slice(0, 4);
   const duration = reduceMotion ? 0 : 0.55;
+  const lineDuration = reduceMotion ? 0 : 2.4;
   const switchClass = (active: boolean) => `min-h-9 rounded-lg px-3 text-xs font-semibold transition-colors motion-reduce:transition-none ${active ? "seller-neo-selected text-white" : "text-slate-400 hover:text-white"}`;
 
   return <section className="seller-neo-surface rounded-2xl p-5 sm:p-6" aria-labelledby={compact ? "overview-analytics" : "analytics-chart"}>
@@ -46,9 +47,9 @@ export default function SellerAnalytics({ compact = false }: { compact?: boolean
         <svg viewBox="0 0 300 125" preserveAspectRatio="none" role="img" aria-label={`Illustrative ${period}-day activity chart for views and contact clicks. Data points are listed below.`} className="h-40 w-full overflow-visible">
           <defs><linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#60a5fa" stopOpacity="0.22"/><stop offset="100%" stopColor="#60a5fa" stopOpacity="0"/></linearGradient></defs>
           <path d="M8 24H290M8 68H290M8 112H290" stroke="currentColor" className="text-white/10" strokeDasharray="3 4" />
-          <motion.path fill={`url(#${gradientId})`} initial={false} animate={{ d: areaPath }} transition={{ duration, ease: "easeInOut" }} />
-          <motion.path fill="none" stroke="#60a5fa" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" initial={reduceMotion ? false : { opacity: 0, pathLength: 0 }} animate={{ d: viewsPath, opacity: 1, pathLength: 1 }} transition={{ duration, ease: "easeInOut" }} />
-          <motion.path fill="none" stroke="#f87171" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" initial={reduceMotion ? false : { opacity: 0, pathLength: 0 }} animate={{ d: clicksPath, opacity: 1, pathLength: 1 }} transition={{ duration, ease: "easeInOut" }} />
+          <motion.path key={`area-${period}`} d={areaPath} fill={`url(#${gradientId})`} initial={reduceMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduceMotion ? 0 : 0.7, delay: reduceMotion ? 0 : 1.3 }} />
+          <motion.path key={`views-${period}`} d={viewsPath} fill="none" stroke="#60a5fa" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" initial={reduceMotion ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: lineDuration, ease: "easeInOut" }} />
+          <motion.path key={`clicks-${period}`} d={clicksPath} fill="none" stroke="#f87171" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" initial={reduceMotion ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: lineDuration, delay: reduceMotion ? 0 : 0.15, ease: "easeInOut" }} />
         </svg>
         <div className="mt-2 flex justify-between text-xs text-slate-400"><span>{period} days ago</span><span>Today</span></div>
       </div>
