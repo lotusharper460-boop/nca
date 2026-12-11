@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import DemoMessageTools from "./DemoMessageTools";
 import Icon from "@/components/ui/Icon";
 import type { InboxConversation, InboxMessage } from "@/lib/inbox-data";
+
+type DemoMessage = InboxMessage & { attachment?: { url: string; name: string; type: string } };
 
 interface Props {
   conversations: InboxConversation[];
@@ -14,10 +17,12 @@ interface Props {
 
 export default function MessageCentre({ conversations, active, hasChat, demoListingId }: Props) {
   const [draft, setDraft] = useState("");
-  const [localMessages, setLocalMessages] = useState<Record<string, InboxMessage[]>>({});
+  const [localMessages, setLocalMessages] = useState<Record<string, DemoMessage[]>>({});
   const historyRef = useRef<HTMLDivElement>(null);
+  const objectUrls = useRef<string[]>([]);
+  useEffect(() => () => { objectUrls.current.forEach((url) => URL.revokeObjectURL(url)); }, []);
   const nearBottom = useRef(true);
-  const messages = [...active.messages, ...(localMessages[active.id] ?? [])];
+  const messages: DemoMessage[] = [...active.messages, ...(localMessages[active.id] ?? [])];
 
   useLayoutEffect(() => {
     nearBottom.current = true;
@@ -64,16 +69,17 @@ export default function MessageCentre({ conversations, active, hasChat, demoList
           <div ref={historyRef} onScroll={(event) => { const element = event.currentTarget; nearBottom.current = element.scrollHeight - element.scrollTop - element.clientHeight < 80; }} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-5" aria-label="Message history" role="log" aria-live="polite" tabIndex={0}>
             <p className="text-center text-xs text-slate-400">Demo conversation · Messages are not sent or saved</p>
             {messages.length === 0 && <p className="mx-auto max-w-sm pt-6 text-center text-sm leading-relaxed text-slate-400">Start a demo conversation about {active.item}.</p>}
-            {messages.map((message, index) => <div key={`${active.id}-${index}`} className={`flex ${message.from === "me" ? "justify-end" : "justify-start"}`}><div className={`max-w-[85%] break-words rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${message.from === "me" ? "rounded-br-md bg-nca-blue text-white" : "rounded-bl-md bg-white/[0.07] text-slate-200"}`}>{message.text}<span className="mt-1 block text-right text-[10px] text-slate-300">{message.time}</span></div></div>)}
+            {messages.map((message, index) => <div key={`${active.id}-${index}`} className={`flex ${message.from === "me" ? "justify-end" : "justify-start"}`}><div className={`max-w-[85%] break-words rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${message.from === "me" ? "rounded-br-md bg-nca-blue text-white" : "rounded-bl-md bg-white/[0.07] text-slate-200"}`}>{message.attachment ? <div className="max-w-xs space-y-2">{message.attachment.type.startsWith("image/") && (/* eslint-disable-next-line @next/next/no-img-element */ <img src={message.attachment.url} alt={`Attachment: ${message.attachment.name}`} className="max-h-56 max-w-full rounded-lg object-contain" />)}{message.attachment.type.startsWith("video/") && <video src={message.attachment.url} controls preload="metadata" className="max-h-56 max-w-full rounded-lg" />}{message.attachment.type.startsWith("audio/") && <audio src={message.attachment.url} controls preload="metadata" className="max-w-full" />}<a href={message.attachment.url} download={message.attachment.name} className="block break-all text-sm font-semibold underline">{message.attachment.name}</a></div> : message.text}<span className="mt-1 block text-right text-[10px] text-slate-300">{message.time}</span></div></div>)}
           </div>
 
           <div className="shrink-0 border-t border-white/10 bg-nca-card p-3 sm:px-5">
-            <form onSubmit={(event) => { event.preventDefault(); const text = draft.trim(); if (!text) return; setLocalMessages((current) => ({ ...current, [active.id]: [...(current[active.id] ?? []), { from: "me", text, time: "Just now" }] })); setDraft(""); }} className="flex items-center gap-2">
+            <form onSubmit={(event) => { event.preventDefault(); const text = draft.trim(); if (!text) return; setLocalMessages((current) => ({ ...current, [active.id]: [...(current[active.id] ?? []), { from: "me", text, time: "Just now" }] })); setDraft(""); }} className="flex flex-wrap items-center gap-2">
+              <DemoMessageTools key={active.id} onAdd={(file) => { const url = URL.createObjectURL(file); objectUrls.current.push(url); setLocalMessages((current) => ({ ...current, [active.id]: [...(current[active.id] ?? []), { from: "me", text: `Attachment: ${file.name}`, time: "Just now", attachment: { url, name: file.name, type: file.type } }] })); }} />
               <label htmlFor="demo-inbox-message" className="sr-only">Write a demo message</label>
               <input id="demo-inbox-message" value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={500} placeholder="Type a message…" className="min-h-11 min-w-0 flex-1 rounded-xl border border-white/15 bg-nca-canvas px-4 text-sm text-white placeholder:text-slate-400" />
               <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-nca-red px-4 text-sm font-bold text-white hover:bg-nca-red-dark"><Icon name="send" className="h-4 w-4" /><span className="hidden sm:inline">Send</span><span className="sr-only sm:hidden">Send demo message</span></button>
             </form>
-            <p className="mt-2 text-xs text-slate-400">Demo only · Messages are not sent or saved.</p>
+            <p className="mt-2 text-xs text-slate-400">Demo only · Messages and attachments are not sent or saved.</p>
           </div>
         </section>
       </div>
