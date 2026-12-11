@@ -65,6 +65,7 @@ export default function RootLayout({
         </a>
 
         <SiteHeader />
+        <div role="note" className="border-b border-blue-300/15 bg-[#101b2c] px-4 py-2 text-center text-xs leading-5 text-slate-200">Demo marketplace · Example data only. No real accounts, messages, reports or listings are created.</div>
 
         <main id="main-content" className="flex-1">
           {children}
