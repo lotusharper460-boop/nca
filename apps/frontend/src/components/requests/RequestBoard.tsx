@@ -128,325 +128,74 @@ export default function RequestBoard() {
   const [requests, setRequests] = useState<CampusRequest[]>(INITIAL_REQUESTS);
   const [offered, setOffered] = useState<Set<string>>(new Set());
   const [posted, setPosted] = useState(false);
+  const [error, setError] = useState("");
+  const [formCampus, setFormCampus] = useState("");
   const [form, setForm] = useState(EMPTY_FORM);
-
-  const isAllCampuses = campus === ALL_CAMPUSES;
-
-  const visibleRequests = useMemo(() => {
-    return requests.filter((request) => {
-      if (filter !== "All" && request.category !== filter) return false;
-      if (!isAllCampuses && request.campus !== campus) return false;
-      return true;
-    });
-  }, [requests, filter, isAllCampuses, campus]);
-
-  const handleOffer = (id: string) => {
-    setOffered((current) => {
-      const next = new Set(current);
-      if (next.has(id)) {
-        next.delete(id);
-      } else {
-        next.add(id);
-      }
-      return next;
-    });
-  };
+  const selectedCampus = formCampus || (campus !== ALL_CAMPUSES ? campus : "");
+  const visibleRequests = useMemo(() => requests.filter((request) =>
+    (filter === "All" || request.category === filter) &&
+    (campus === ALL_CAMPUSES || request.campus === campus),
+  ), [requests, filter, campus]);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-
-    const request: CampusRequest = {
-      id: `req-${Date.now()}`,
-      name: "You",
-      initials: "YO",
-      tone: "bg-nca-red/20 text-red-200",
-      campus: isAllCampuses ? "University of Ibadan" : campus,
-      time: "Just now",
-      category: form.category,
-      title: form.title.trim() || "Untitled request",
-      details:
-        form.details.trim() ||
-        "No extra details added yet. Message me if you have what I need.",
-      budget: form.budget.trim() ? `₦${form.budget.trim()}` : "Open to offers",
-      replies: 0,
-      verified: true,
-    };
-
-    setRequests((current) => [request, ...current]);
+    if (!form.title.trim()) { setError("Please enter what you need."); return; }
+    if (!selectedCampus) { setError("Please choose a campus for your request."); return; }
+    setRequests((current) => [{
+      id: `req-${Date.now()}`, name: "You", initials: "YO", tone: "bg-nca-red/20 text-red-200",
+      campus: selectedCampus, time: "Just now", category: form.category, title: form.title.trim(),
+      details: form.details.trim() || "No additional details provided.",
+      budget: form.budget.trim() ? `₦${Number(form.budget).toLocaleString("en-NG")}` : "Open to offers",
+      replies: 0, verified: false,
+    }, ...current]);
+    setCampus(selectedCampus);
     setFilter("All");
     setForm(EMPTY_FORM);
+    setError("");
     setPosted(true);
   };
 
+  const inputClass = "min-h-11 w-full rounded-xl border border-white/15 bg-[#0A1020] px-3 text-sm text-white placeholder:text-slate-400 focus:border-blue-300";
+  const labelClass = "mb-1.5 block text-xs font-semibold text-slate-300";
+
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
-            {FILTERS.map((item) => (
-              <button
-                key={item}
-                type="button"
-                onClick={() => setFilter(item)}
-                className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[12px] font-semibold transition-colors ${
-                  filter === item
-                    ? "border-nca-red/40 bg-nca-red/10 text-white"
-                    : "border-white/10 bg-white/[0.03] text-slate-400 hover:bg-white/[0.06] hover:text-white"
-                }`}
-              >
-                {item}
-              </button>
-            ))}
-          </div>
-
-          <p className="text-[12px] text-slate-500">
-            <span className="font-semibold text-white">{visibleRequests.length}</span>{" "}
-            open {visibleRequests.length === 1 ? "request" : "requests"}
-            {!isAllCampuses && (
-              <span className="text-slate-400"> · {getCampus(campus).short}</span>
-            )}
-          </p>
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2.1fr)_minmax(300px,1fr)] lg:gap-7">
+      <section className="min-w-0" aria-labelledby="request-feed-title">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-2"><div><h2 id="request-feed-title" className="text-xl font-bold text-white">Campus requests</h2><p className="mt-1 text-sm text-slate-400">Example requests · {visibleRequests.length} shown{campus !== ALL_CAMPUSES && ` · ${getCampus(campus).short}`}</p></div></div>
+        <div className="flex max-w-full flex-wrap gap-2" aria-label="Filter requests by category">
+          {FILTERS.map((item) => <button key={item} type="button" aria-pressed={filter === item} onClick={() => setFilter(item)} className={`min-h-10 rounded-full border px-3.5 text-xs font-semibold transition-colors active:scale-[0.98] ${filter === item ? "border-nca-red/50 bg-nca-red/15 text-white" : "border-white/15 bg-white/[0.03] text-slate-300 hover:bg-white/[0.08] hover:text-white"}`}>{item}</button>)}
         </div>
-
-        <div className="mt-5 space-y-4">
-          {visibleRequests.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-white/10 p-14 text-center">
-              <Icon name="search" className="mx-auto h-8 w-8 text-slate-600" />
-              <p className="mt-3 text-sm font-semibold text-slate-200">
-                No requests here yet
-              </p>
-              <p className="mt-1 text-[12px] text-slate-500">
-                Try another category or switch back to all campuses.
-              </p>
-            </div>
-          ) : (
-            visibleRequests.map((request) => {
-              const hasOffered = offered.has(request.id);
-              const requestCampus = getCampus(request.campus);
-
-              return (
-                <article
-                  key={request.id}
-                  className="group rounded-2xl border border-white/5 bg-white/[0.03] p-5 transition-colors hover:border-white/10 hover:bg-white/[0.045]"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <span
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${request.tone}`}
-                      >
-                        {request.initials}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="flex items-center gap-1.5 truncate text-[12.5px] font-semibold text-slate-100">
-                          {request.name}
-                          {request.verified && (
-                            <Icon name="shield" className="h-3 w-3 shrink-0 text-emerald-400" />
-                          )}
-                        </p>
-                        <p className="mt-0.5 flex items-center gap-1 truncate text-[10.5px] text-slate-500">
-                          <Icon name="pin" className="h-2.5 w-2.5 shrink-0 text-slate-600" />
-                          {requestCampus.short}, {requestCampus.state}
-                          <span className="text-slate-700">·</span>
-                          {request.time}
-                        </p>
-                      </div>
-                    </div>
-                    <span className="shrink-0 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-[0.1em] text-slate-400">
-                      {request.category}
-                    </span>
-                  </div>
-
-                  <h3 className="mt-3.5 text-[16px] font-bold leading-snug text-white">
-                    {request.title}
-                  </h3>
-                  <p className="mt-1.5 text-[12.5px] leading-relaxed text-slate-400">
-                    {request.details}
-                  </p>
-
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/5 pt-3.5">
-                    <div className="flex items-center gap-4 text-[11px]">
-                      <span>
-                        <span className="text-slate-500">Budget </span>
-                        <span className="font-semibold text-white">{request.budget}</span>
-                      </span>
-                      <span className="flex items-center gap-1 text-slate-500">
-                        <Icon name="chat" className="h-3 w-3" />
-                        {request.replies} replies
-                      </span>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => handleOffer(request.id)}
-                      className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-bold transition-colors ${
-                        hasOffered
-                          ? "bg-emerald-400/10 text-emerald-300 ring-1 ring-emerald-400/20"
-                          : "bg-white/[0.06] text-slate-200 hover:bg-white/10 hover:text-white"
-                      }`}
-                    >
-                      <Icon
-                        name={hasOffered ? "check" : "send"}
-                        className="h-3.5 w-3.5"
-                        strokeWidth={2}
-                      />
-                      {hasOffered ? "Offer sent" : "I can help"}
-                    </button>
-                  </div>
-                </article>
-              );
-            })
-          )}
+        <div className="mt-4 space-y-3" aria-live="polite">
+          {visibleRequests.length === 0 ? <div className="rounded-2xl border border-dashed border-white/15 px-6 py-10 text-center"><Icon name="search" className="mx-auto h-7 w-7 text-slate-400" /><h3 className="mt-3 font-semibold text-white">No requests in this preview</h3><p className="mt-1 text-sm text-slate-300">Try another category or select a different campus in the header.</p></div> : visibleRequests.map((request) => {
+            const requestCampus = getCampus(request.campus);
+            const hasOffered = offered.has(request.id);
+            return <article key={request.id} className="rounded-2xl border border-white/10 bg-nca-card p-4 transition-colors hover:border-white/20 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                <p className="flex min-w-0 items-center gap-2 text-xs font-semibold text-slate-200"><span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] ${request.tone}`}>{request.initials}</span><span className="truncate">{request.name}</span></p>
+                <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs font-semibold text-blue-200">{request.category}</span>
+              </div>
+              <h3 className="mt-3 text-base font-bold leading-snug text-white">{request.title}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-300">{request.details}</p>
+              <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-300"><Icon name="pin" className="h-3.5 w-3.5 text-blue-300" /><span>{requestCampus.name}</span><span aria-hidden="true">·</span><span>{request.time}</span></p>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3"><div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-300"><span>Budget <strong className="text-sm text-white">{request.budget}</strong></span><span className="inline-flex items-center gap-1"><Icon name="chat" className="h-3.5 w-3.5" />{request.replies} {request.replies === 1 ? "reply" : "replies"}</span></div><button type="button" aria-pressed={hasOffered} onClick={() => setOffered((current) => { const next = new Set(current); if (next.has(request.id)) next.delete(request.id); else next.add(request.id); return next; })} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-3 text-xs font-bold text-slate-100 transition-colors hover:bg-white/10 active:bg-white/15"><Icon name={hasOffered ? "check" : "send"} className="h-4 w-4" />{hasOffered ? "Preview selected" : "I can help"}</button></div>
+              {hasOffered && <p role="status" className="mt-2 text-xs text-slate-300">Demo only — no response has been sent.</p>}
+            </article>;
+          })}
         </div>
-      </div>
-
-      <aside id="post-request" className="h-fit min-w-0 scroll-mt-24 lg:sticky lg:top-24">
-        <div className="overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.07] to-white/[0.02] p-5 shadow-xl shadow-black/20">
-          <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-nca-red/15 text-nca-red">
-              <Icon name="plus" className="h-4 w-4" strokeWidth={2.2} />
-            </span>
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
-                ISO board
-              </p>
-              <h2 className="text-sm font-bold text-white">Post a request</h2>
-            </div>
-          </div>
-
-          {posted ? (
-            <div className="mt-5 rounded-2xl border border-emerald-400/20 bg-emerald-400/10 p-5 text-center">
-              <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-emerald-400/15 text-emerald-300">
-                <Icon name="check" className="h-5 w-5" strokeWidth={2.4} />
-              </span>
-              <p className="mt-3 text-sm font-bold text-white">Request posted 🎉</p>
-              <p className="mt-1 text-[12px] leading-relaxed text-emerald-200/70">
-                Students on your campus can now see it and offer to help.
-              </p>
-              <button
-                type="button"
-                onClick={() => setPosted(false)}
-                className="mt-4 w-full rounded-xl bg-white/[0.08] py-2.5 text-[12px] font-semibold text-white transition-colors hover:bg-white/[0.12]"
-              >
-                Post another request
-              </button>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
-              <div>
-                <label htmlFor="request-campus" className="mb-1.5 block text-[10.5px] font-semibold text-slate-400">
-                  Campus
-                </label>
-                <div className="relative">
-                  <select
-                    id="request-campus"
-                    value={campus}
-                    onChange={(event) => setCampus(event.target.value)}
-                    className="w-full appearance-none rounded-xl border border-white/10 bg-[#0A1020] px-3 py-2.5 pr-9 text-[12.5px] text-white outline-none transition-colors focus:border-nca-red/50"
-                  >
-                    {CAMPUSES.map((item) => (
-                      <option key={item.name} value={item.name}>
-                        {item.name}
-                      </option>
-                    ))}
-                  </select>
-                  <Icon
-                    name="chevronDown"
-                    className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="request-title" className="mb-1.5 block text-[10.5px] font-semibold text-slate-400">
-                  What do you need?
-                </label>
-                <input
-                  id="request-title"
-                  value={form.title}
-                  onChange={(event) => setForm({ ...form, title: event.target.value })}
-                  placeholder="e.g. Used MTH101 textbook"
-                  required
-                  className="w-full rounded-xl border border-white/10 bg-[#0A1020] px-3 py-2.5 text-[12.5px] text-white placeholder:text-slate-600 outline-none transition-colors focus:border-nca-red/50"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5">
-                <div className="min-w-0">
-                  <label htmlFor="request-category" className="mb-1.5 block text-[10.5px] font-semibold text-slate-400">
-                    Category
-                  </label>
-                  <div className="relative">
-                    <select
-                      id="request-category"
-                      value={form.category}
-                      onChange={(event) => setForm({ ...form, category: event.target.value })}
-                      className="w-full appearance-none rounded-xl border border-white/10 bg-[#0A1020] px-3 py-2.5 pr-8 text-[12px] text-white outline-none transition-colors focus:border-nca-red/50"
-                    >
-                      {FILTERS.filter((item) => item !== "All").map((item) => (
-                        <option key={item} value={item}>
-                          {item}
-                        </option>
-                      ))}
-                    </select>
-                    <Icon
-                      name="chevronDown"
-                      className="pointer-events-none absolute right-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-slate-500"
-                    />
-                  </div>
-                </div>
-                <div className="min-w-0">
-                  <label htmlFor="request-budget" className="mb-1.5 block text-[10.5px] font-semibold text-slate-400">
-                    Budget (₦)
-                  </label>
-                  <input
-                    id="request-budget"
-                    type="number"
-                    min="0"
-                    value={form.budget}
-                    onChange={(event) => setForm({ ...form, budget: event.target.value })}
-                    placeholder="10000"
-                    className="w-full rounded-xl border border-white/10 bg-[#0A1020] px-3 py-2.5 text-[12.5px] text-white placeholder:text-slate-600 outline-none transition-colors focus:border-nca-red/50"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="request-details" className="mb-1.5 block text-[10.5px] font-semibold text-slate-400">
-                  Details <span className="font-normal text-slate-600">(optional)</span>
-                </label>
-                <textarea
-                  id="request-details"
-                  rows={3}
-                  value={form.details}
-                  onChange={(event) => setForm({ ...form, details: event.target.value })}
-                  placeholder="Condition, meet-up spot, deadline..."
-                  className="w-full resize-none rounded-xl border border-white/10 bg-[#0A1020] px-3 py-2.5 text-[12.5px] text-white placeholder:text-slate-600 outline-none transition-colors focus:border-nca-red/50"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-nca-red px-4 py-3 text-[12.5px] font-bold text-white shadow-lg shadow-nca-red/20 transition-colors hover:bg-nca-red-dark"
-              >
-                <Icon name="send" className="h-4 w-4" strokeWidth={2} />
-                Post request
-              </button>
-              <p className="text-center text-[10px] text-slate-600">
-                Visible to students on your selected campus.
-              </p>
-            </form>
-          )}
-        </div>
-
-        <div className="mt-4 rounded-2xl border border-white/5 bg-white/[0.02] p-4">
-          <p className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-300">
-            <Icon name="shield" className="h-3.5 w-3.5 text-emerald-400" />
-            Safer campus deals
-          </p>
-          <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500">
-            Meet in public campus spots, inspect items before paying, and never
-            send money to someone you haven&apos;t met.
-          </p>
+      </section>
+      <aside id="post-request" className="request-form-sidebar min-w-0 scroll-mt-24">
+        <div className="rounded-2xl border border-white/10 bg-nca-card p-4 sm:p-5">
+          <h2 className="text-lg font-bold text-white">Post a request</h2>
+          <p className="mt-1 text-sm leading-relaxed text-slate-300">Tell your campus what you’re looking for.</p>
+          {posted ? <div role="status" className="mt-4 rounded-xl border border-emerald-400/20 bg-emerald-400/10 p-4"><p className="font-semibold text-white">Request added to this preview</p><p className="mt-1 text-sm text-slate-300">It is only visible on this page and will disappear when you refresh. No request was published.</p><button type="button" onClick={() => setPosted(false)} className="mt-3 min-h-11 rounded-xl border border-white/15 px-4 text-sm font-semibold text-white hover:bg-white/10">Post another</button></div> : <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+            <div><label htmlFor="request-title" className={labelClass}>What do you need? <span className="text-red-200">*</span></label><input id="request-title" value={form.title} onChange={(event) => { setForm({ ...form, title: event.target.value }); setError(""); }} placeholder="e.g. Used MTH101 textbook" required maxLength={120} className={inputClass} /></div>
+            <div><label htmlFor="request-campus" className={labelClass}>Campus <span className="text-red-200">*</span></label><select id="request-campus" value={selectedCampus} onChange={(event) => { setFormCampus(event.target.value); setError(""); }} required className={inputClass}><option value="">Choose a campus</option>{CAMPUSES.filter((item) => item.name !== ALL_CAMPUSES).map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}</select></div>
+            <div className="grid grid-cols-2 gap-3"><div className="min-w-0"><label htmlFor="request-category" className={labelClass}>Category</label><select id="request-category" value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })} className={inputClass}>{FILTERS.filter((item) => item !== "All").map((item) => <option key={item} value={item}>{item}</option>)}</select></div><div className="min-w-0"><label htmlFor="request-budget" className={labelClass}>Budget (₦)</label><input id="request-budget" type="number" min="0" value={form.budget} onChange={(event) => setForm({ ...form, budget: event.target.value })} placeholder="Optional" className={inputClass} /></div></div>
+            <div><label htmlFor="request-details" className={labelClass}>Details <span className="font-normal text-slate-400">(optional)</span></label><textarea id="request-details" rows={2} maxLength={1000} value={form.details} onChange={(event) => setForm({ ...form, details: event.target.value })} placeholder="Condition, meet-up spot, deadline..." className={`${inputClass} resize-y py-2.5`} /></div>
+            {error && <p role="alert" className="text-sm text-red-200">{error}</p>}
+            <button type="submit" className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-nca-red px-4 text-sm font-bold text-white transition-colors hover:bg-nca-red-dark active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"><Icon name="send" className="h-4 w-4" />Post request</button>
+            <p className="text-xs leading-relaxed text-slate-400">Demo only. Requests are not published or saved.</p>
+          </form>}
         </div>
       </aside>
     </div>
