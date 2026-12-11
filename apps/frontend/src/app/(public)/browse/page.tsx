@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { searchAdverts } from "@/lib/api-client";
 import BrowseProductCard from "@/components/ui/BrowseProductCard";
+import FloatingFilterButton from "@/components/ui/FloatingFilterButton";
 import { CAMPUSES, ALL_CAMPUSES } from "@/lib/campuses";
 import { CATEGORIES } from "@/lib/categories";
 
@@ -116,6 +117,7 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
 
   return (
     <div className="browse-page bg-nca-canvas">
+      <FloatingFilterButton />
       <section className="border-b border-white/[0.06] bg-nca-canvas">
         <div className="mx-auto max-w-7xl px-4 pb-8 pt-9 sm:px-6 sm:pt-12 lg:px-8">
           {isDemo && <p role="status" className="mb-5 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-amber-300/20 bg-amber-400/[0.06] px-3 py-2 text-xs text-amber-100"><strong className="font-bold">Demo mode</strong><span>Live listings are unavailable. Examples cannot be purchased.</span></p>}
@@ -151,7 +153,7 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
       </section>
 
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        <details className="group">
+        <details id="browse-filters" className="group scroll-mt-24">
           <summary className="inline-flex min-h-11 max-w-full cursor-pointer list-none items-center justify-between gap-4 rounded-xl border border-blue-400/40 bg-blue-400/10 px-4 py-2 text-sm font-semibold text-white transition-colors hover:border-blue-300/70 hover:bg-blue-400/20 [&::-webkit-details-marker]:hidden">
             <span className="flex items-center gap-3">
               <svg aria-hidden="true" className="h-5 w-5 text-blue-300" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M7 12h10m-7 5h4" /></svg>
