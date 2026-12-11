@@ -210,3 +210,14 @@ main:has(.browse-page) + footer {
 main:has(.message-centre) + footer {
   display: none;
 }
+
+/* Keep the chat header in view while only the inbox panels scroll. */
+body:has(.message-centre) {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+main:has(.message-centre) {
+  min-height: 0;
+  overflow: hidden;
+}
