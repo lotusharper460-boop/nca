@@ -126,7 +126,8 @@ export default function RootLayout({
                 <ul className="mt-3 space-y-2">
                   <FooterLink href="/help">Help centre</FooterLink>
                   <FooterLink href="/help#safety">Safety tips</FooterLink>
-                  <FooterLink href="/help#report">Report a listing</FooterLink>
+                  <FooterLink href="/safety">Trust &amp; safety</FooterLink>
+                  <FooterLink href="/safety#report">Report a concern</FooterLink>
                   <li>
                     <a
                       href="mailto:support@ncacampus.com.ng"

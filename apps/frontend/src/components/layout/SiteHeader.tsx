@@ -523,6 +523,9 @@ export default function SiteHeader() {
       </div>
 
       <div className="p-1.5">
+        <Link href="/account" onClick={closeAll} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[12.5px] font-medium text-slate-300 hover:bg-white/[0.06] hover:text-white"><Icon name="user" className="h-4 w-4 text-slate-400" /> Sign in / Create account</Link>
+        <Link href="/verification" onClick={closeAll} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[12.5px] font-medium text-slate-300 hover:bg-white/[0.06] hover:text-white"><Icon name="shield" className="h-4 w-4 text-slate-400" /> Student verification</Link>
+        <Link href="/safety" onClick={closeAll} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[12.5px] font-medium text-slate-300 hover:bg-white/[0.06] hover:text-white"><Icon name="help" className="h-4 w-4 text-slate-400" /> Trust &amp; safety</Link>
         <Link
           href="/seller"
           onClick={closeAll}
@@ -1033,6 +1036,9 @@ export default function SiteHeader() {
                   <span className="ml-auto h-2 w-2 rounded-full bg-nca-red" />
                 )}
               </Link>
+              <Link href="/account" onClick={closeAll} className="flex items-center gap-2 rounded-lg px-2 py-2 text-[12px] font-medium text-slate-300 hover:bg-white/[0.05] hover:text-white"><Icon name="user" className="h-4 w-4 text-slate-400" /> Sign in / Create account</Link>
+              <Link href="/verification" onClick={closeAll} className="flex items-center gap-2 rounded-lg px-2 py-2 text-[12px] font-medium text-slate-300 hover:bg-white/[0.05] hover:text-white"><Icon name="shield" className="h-4 w-4 text-slate-400" /> Student verification</Link>
+              <Link href="/safety" onClick={closeAll} className="flex items-center gap-2 rounded-lg px-2 py-2 text-[12px] font-medium text-slate-300 hover:bg-white/[0.05] hover:text-white"><Icon name="help" className="h-4 w-4 text-slate-400" /> Trust &amp; safety</Link>
               <Link
                 href="/seller"
                 onClick={closeAll}
