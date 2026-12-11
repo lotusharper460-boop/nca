@@ -6,7 +6,7 @@ import { MOCK_ADVERTS } from "./mock-data";
 export type SellerListing = {
   id: string; title: string; price: string; category: string; campus: string;
   condition: string; description: string; negotiable: boolean; contact: string;
-  status: "Active" | "Sold" | "Pending review"; views: number; clicks: number; slug?: string; image?: string; images?: string[]; pickupDetails?: string; specifications?: Record<string, string>;
+  status: "Active" | "Sold" | "Draft"; soldFrom?: "Active" | "Draft"; views: number; clicks: number; slug?: string; image?: string; images?: string[]; pickupDetails?: string; specifications?: Record<string, string>;
 };
 const KEY = "nca-seller-listings-v2";
 const EVENT = "nca-seller-listings-change";
@@ -17,7 +17,7 @@ function read(): SellerListing[] {
     const stored = sessionStorage.getItem(KEY);
     if (stored !== null) {
       const value: unknown = JSON.parse(stored);
-      if (Array.isArray(value)) return value.filter((x): x is SellerListing => !!x && typeof x.id === "string" && typeof x.title === "string" && typeof x.price === "string" && ["Active", "Sold", "Pending review"].includes(x.status));
+      if (Array.isArray(value)) return value.filter(x => !!x && typeof x.id === "string" && typeof x.title === "string" && typeof x.price === "string" && ["Active", "Sold", "Pending review", "Draft"].includes(x.status)).map(x => ({ ...x, status: x.status === "Pending review" ? "Draft" : x.status })) as SellerListing[];
     }
     const old: unknown = JSON.parse(sessionStorage.getItem("nca-demo-seller-drafts") || "[]");
     const migrated: SellerListing[] = Array.isArray(old) ? old.filter(x => x && typeof x.id === "string" && typeof x.title === "string" && typeof x.price === "string" && (x.status === "Active" || x.status === "Sold")).map(x => ({ id: x.id, title: x.title, price: x.price, category: "", campus: "", condition: "Used", description: "", negotiable: false, contact: "Messages", status: x.status, views: 0, clicks: 0 })) : [];

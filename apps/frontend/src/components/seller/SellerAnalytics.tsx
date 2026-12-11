@@ -26,7 +26,7 @@ export default function SellerAnalytics({ compact = false }: { compact?: boolean
   const clickValues = weights.map(w => Math.round(totalClicks * w / 100));
   const highest = Math.max(1, ...values, ...clickValues);
   const magnitude = 10 ** Math.floor(Math.log10(highest / 2));
-  const step = Math.ceil((highest / 2) / magnitude) * magnitude;
+  const step = Math.max(1, Math.ceil((highest / 2) / magnitude) * magnitude);
   const max = step * 2;
   const coordinates = (data: number[]) => data.map((v, i) => ({ x: i * (300 / (data.length - 1)), y: 112 - (v / max) * 88 }));
   const viewPoints = coordinates(values);
