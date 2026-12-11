@@ -14,6 +14,8 @@ import {
 } from "@/lib/inbox-data";
 import { useSaved } from "@/lib/use-saved";
 import { useReadNotifications } from "@/lib/use-read-notifications";
+import { useDemoProfile } from "@/lib/use-demo-profile";
+import PreviewVerifiedBadge from "@/components/account/PreviewVerifiedBadge";
 
 type MenuKey =
   | "campus"
@@ -45,6 +47,7 @@ export default function SiteHeader() {
   const { campus, setCampus } = useCampus();
   const saved = useSaved();
   const notifications = useReadNotifications();
+  const demoProfile = useDemoProfile();
   const unreadNotificationCount = notifications.unreadCount;
 
   const [openMenu, setOpenMenu] = useState<MenuKey>(null);
@@ -512,8 +515,9 @@ export default function SiteHeader() {
             <Icon name="user" className="h-5 w-5" />
           </span>
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-white">Your account</p>
-            <p className="mt-0.5 text-[10.5px] text-slate-400">Sign-in not connected</p>
+            <p className="truncate text-sm font-semibold text-white">{demoProfile.signedIn ? "Ada Student" : "Your account"}</p>
+            <p className="mt-0.5 text-[10.5px] text-slate-400">{demoProfile.signedIn ? "Example account" : "Sign-in not connected"}</p>
+            {demoProfile.verifiedPreview && <span className="mt-1.5 inline-flex"><PreviewVerifiedBadge /></span>}
           </div>
         </div>
         <p className="mt-2.5 flex items-center gap-1 text-[11px] text-slate-400">
@@ -523,7 +527,7 @@ export default function SiteHeader() {
       </div>
 
       <div className="p-1.5">
-        <Link href="/account" onClick={closeAll} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[12.5px] font-medium text-slate-300 hover:bg-white/[0.06] hover:text-white"><Icon name="user" className="h-4 w-4 text-slate-400" /> Sign in / Create account</Link>
+        <Link href="/account" onClick={closeAll} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[12.5px] font-medium text-slate-300 hover:bg-white/[0.06] hover:text-white"><Icon name="user" className="h-4 w-4 text-slate-400" /> {demoProfile.signedIn ? "Your account" : "Sign in / Create account"}</Link>
         <Link href="/verification" onClick={closeAll} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[12.5px] font-medium text-slate-300 hover:bg-white/[0.06] hover:text-white"><Icon name="shield" className="h-4 w-4 text-slate-400" /> Student verification</Link>
         <Link href="/safety" onClick={closeAll} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[12.5px] font-medium text-slate-300 hover:bg-white/[0.06] hover:text-white"><Icon name="help" className="h-4 w-4 text-slate-400" /> Trust &amp; safety</Link>
         <Link
@@ -1036,7 +1040,8 @@ export default function SiteHeader() {
                   <span className="ml-auto h-2 w-2 rounded-full bg-nca-red" />
                 )}
               </Link>
-              <Link href="/account" onClick={closeAll} className="flex items-center gap-2 rounded-lg px-2 py-2 text-[12px] font-medium text-slate-300 hover:bg-white/[0.05] hover:text-white"><Icon name="user" className="h-4 w-4 text-slate-400" /> Sign in / Create account</Link>
+              <Link href="/account" onClick={closeAll} className="flex items-center gap-2 rounded-lg px-2 py-2 text-[12px] font-medium text-slate-300 hover:bg-white/[0.05] hover:text-white"><Icon name="user" className="h-4 w-4 text-slate-400" /> {demoProfile.signedIn ? "Your account" : "Sign in / Create account"}</Link>
+              {demoProfile.verifiedPreview && <Link href="/account" onClick={closeAll} className="col-span-2 inline-flex w-fit rounded-lg px-2 py-1"><PreviewVerifiedBadge /></Link>}
               <Link href="/verification" onClick={closeAll} className="flex items-center gap-2 rounded-lg px-2 py-2 text-[12px] font-medium text-slate-300 hover:bg-white/[0.05] hover:text-white"><Icon name="shield" className="h-4 w-4 text-slate-400" /> Student verification</Link>
               <Link href="/safety" onClick={closeAll} className="flex items-center gap-2 rounded-lg px-2 py-2 text-[12px] font-medium text-slate-300 hover:bg-white/[0.05] hover:text-white"><Icon name="help" className="h-4 w-4 text-slate-400" /> Trust &amp; safety</Link>
               <Link
