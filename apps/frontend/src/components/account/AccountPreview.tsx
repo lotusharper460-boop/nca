@@ -3,8 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import NcaLogo from "@/components/ui/NcaLogo";
+import { notifyDemoProfileChanged, useDemoProfile } from "@/lib/use-demo-profile";
+import PreviewVerifiedBadge from "./PreviewVerifiedBadge";
 
 export default function AccountPreview() {
+  const { verifiedPreview } = useDemoProfile();
   const [step, setStep] = useState<"start" | "otp" | "done">("start");
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [code, setCode] = useState("");
@@ -39,10 +42,11 @@ export default function AccountPreview() {
       sessionStorage.setItem("nca-demo-account", "active");
       const saved = Number(sessionStorage.getItem("nca-demo-verification-v2") || 0);
       if (!Number.isInteger(saved) || saved < 1 || saved > 4) sessionStorage.setItem("nca-demo-verification-v2", "1");
+      notifyDemoProfileChanged();
     } catch { /* Preview remains usable without storage. */ }
     setError(""); setStep("done"); setPrompt(true);
   }
-  function reset() { try { sessionStorage.removeItem("nca-demo-account"); } catch {} setCode(""); setStep("start"); }
+  function reset() { try { sessionStorage.removeItem("nca-demo-account"); notifyDemoProfileChanged(); } catch {} setCode(""); setStep("start"); }
 
   return <>
     <section aria-labelledby="account-access-title" className="flex w-full flex-col items-center text-center">
@@ -68,7 +72,7 @@ export default function AccountPreview() {
         <button className="min-h-12 w-full rounded-xl bg-nca-red px-4 text-sm font-bold text-white hover:bg-nca-red-dark">Verify and continue</button>
         <button type="button" onClick={() => { setStep("start"); setCode(""); setError(""); }} className="min-h-11 text-sm font-semibold text-blue-300 hover:text-blue-200">Back to sign in</button>
       </form>}
-      {step === "done" && <div className="mt-5 w-full rounded-xl border border-white/10 bg-white/[0.03] p-4 text-left text-sm text-slate-300"><p className="font-semibold text-white">Ada Student</p><p className="mt-1">Preview access is active in this browser tab only; no real account was created.</p><div className="mt-2 flex flex-wrap gap-x-4"><Link href="/verification" className="inline-flex min-h-11 items-center font-semibold text-blue-300 hover:text-blue-200">Continue verification →</Link><button type="button" onClick={reset} className="min-h-11 font-semibold text-slate-300 hover:text-white">Sign out</button></div></div>}
+      {step === "done" && <div className="mt-5 w-full rounded-xl border border-white/10 bg-white/[0.03] p-4 text-left text-sm text-slate-300"><div className="flex flex-wrap items-center gap-2"><p className="font-semibold text-white">Ada Student</p>{verifiedPreview && <PreviewVerifiedBadge />}</div><p className="mt-1">Preview access is active in this browser tab only; no real account was created.</p><div className="mt-2 flex flex-wrap gap-x-4"><Link href="/verification" className="inline-flex min-h-11 items-center font-semibold text-blue-300 hover:text-blue-200">Continue verification →</Link><button type="button" onClick={reset} className="min-h-11 font-semibold text-slate-300 hover:text-white">Sign out</button></div></div>}
       {step === "start" && <p className="mt-6 text-sm text-slate-400">{mode === "signin" ? "New to NCA Campus Market?" : "Already have an account?"} <button type="button" onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setError(""); }} className="min-h-11 font-bold text-blue-300 hover:text-blue-200">{mode === "signin" ? "Create account" : "Sign in"}</button></p>}
       <div className="mt-3 flex flex-wrap justify-center gap-x-5 text-xs"><Link href="/safety" className="inline-flex min-h-11 items-center font-semibold text-slate-400 hover:text-white">Trust &amp; safety</Link><Link href="/browse" className="inline-flex min-h-11 items-center font-semibold text-slate-400 hover:text-white">Browse listings</Link></div>
     </section>
