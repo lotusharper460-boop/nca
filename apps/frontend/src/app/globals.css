@@ -221,3 +221,11 @@ main:has(.message-centre) {
   min-height: 0;
   overflow: hidden;
 }
+
+/* Keep the request form accessible on shorter screens without nested scrolling. */
+@media (min-width: 1024px) and (min-height: 800px) {
+  .request-form-sidebar {
+    position: sticky;
+    top: 6rem;
+  }
+}
