@@ -6,11 +6,11 @@ import { MOCK_ADVERTS } from "./mock-data";
 export type SellerListing = {
   id: string; title: string; price: string; category: string; campus: string;
   condition: string; description: string; negotiable: boolean; contact: string;
-  status: "Active" | "Sold" | "Pending review"; views: number; clicks: number; slug?: string; image?: string;
+  status: "Active" | "Sold" | "Pending review"; views: number; clicks: number; slug?: string; image?: string; images?: string[]; pickupDetails?: string; specifications?: Record<string, string>;
 };
 const KEY = "nca-seller-listings-v2";
 const EVENT = "nca-seller-listings-change";
-const examples: SellerListing[] = MOCK_ADVERTS.slice(0, 3).map(a => ({ id: a.id, title: a.title, price: String(a.priceNgn), category: a.categoryName, campus: a.campusName, condition: a.condition || "Used", description: a.description, negotiable: true, contact: "Messages", status: "Active", views: a.views, clicks: a.clicks, slug: a.slug, image: a.thumbnailUrl || undefined }));
+const examples: SellerListing[] = MOCK_ADVERTS.slice(0, 3).map(a => ({ id: a.id, title: a.title, price: String(a.priceNgn), category: a.categoryName, campus: a.campusName, condition: a.condition || "Used", description: a.description, negotiable: true, contact: "Messages", status: "Active", views: a.views, clicks: a.clicks, slug: a.slug, image: a.thumbnailUrl || undefined, images: a.imageUrls?.length ? a.imageUrls : a.thumbnailUrl ? [a.thumbnailUrl] : [], pickupDetails: a.pickupDetails, specifications: a.specifications }));
 
 function read(): SellerListing[] {
   try {
@@ -36,8 +36,7 @@ export function useSellerListings() {
     return () => { window.removeEventListener(EVENT, sync); window.removeEventListener("storage", sync); };
   }, []);
   const save = useCallback((next: SellerListing[]) => {
-    setItems(next);
-    try { sessionStorage.setItem(KEY, JSON.stringify(next)); window.dispatchEvent(new Event(EVENT)); return true; } catch { return false; }
+    try { sessionStorage.setItem(KEY, JSON.stringify(next)); setItems(next); window.dispatchEvent(new Event(EVENT)); return true; } catch { return false; }
   }, []);
   return { items, ready, save };
 }
