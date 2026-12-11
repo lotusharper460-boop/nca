@@ -346,7 +346,7 @@ export default function SiteHeader() {
             return (
               <Link
                 key={item.id}
-                href={item.isDemo ? "/saved" : `/adverts/${item.slug || item.id}`}
+                href={`/adverts/${item.slug || item.id}`}
                 onClick={closeAll}
                 className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-white/[0.05]"
               >

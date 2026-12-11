@@ -361,7 +361,7 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
               {featured.length > 0 && (
                 <section aria-labelledby="featured-title">
                   <h2 id="featured-title" className="mb-4 text-xl font-bold text-white">Featured</h2>
-                  <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4 sm:gap-4 lg:grid-cols-4">
                     {featured.map((advert) => <BrowseProductCard key={advert.id} advert={advert} isDemo={Boolean(isDemo)} />)}
                   </div>
                 </section>
@@ -369,7 +369,7 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
               {recent.length > 0 && (
                 <section aria-labelledby="recent-title">
                   <h2 id="recent-title" className="mb-4 text-xl font-bold text-white">Recently posted</h2>
-                  <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4 sm:gap-4 lg:grid-cols-4">
                     {recent.map((advert) => <BrowseProductCard key={advert.id} advert={advert} isDemo={Boolean(isDemo)} />)}
                   </div>
                 </section>

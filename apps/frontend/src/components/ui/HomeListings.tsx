@@ -42,7 +42,7 @@ export default function HomeListings({ items, featuredEnabled, isDemo }: Props) 
             <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-300">Featured placements</p><h2 className="mt-1 text-xl font-bold tracking-tight text-white sm:text-2xl">Featured adverts</h2></div>
             <Link href={browseHref} className="shrink-0 text-sm font-semibold text-red-300 hover:text-red-200">View all listings →</Link>
           </div>
-          <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">{featured.map(card)}</div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">{featured.map(card)}</div>
         </section>
       )}
       <section className="space-y-5 py-8">
@@ -54,7 +54,7 @@ export default function HomeListings({ items, featuredEnabled, isDemo }: Props) 
           <Link href={browseHref} className="shrink-0 text-sm font-semibold text-red-300 hover:text-red-200">Browse everything →</Link>
         </div>
         {recent.length > 0 ? (
-          <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">{recent.map(card)}</div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">{recent.map(card)}</div>
         ) : (
           <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.02] px-6 py-10 text-center">
             <h3 className="text-base font-semibold text-white">{featured.length ? "More listings may be available" : "No listings in this preview"}</h3>
