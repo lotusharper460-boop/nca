@@ -2,6 +2,9 @@ import { AdvertSummaryDto } from "@nca/shared";
 
 export interface MockAdvertDetail extends AdvertSummaryDto {
   isDemo?: boolean;
+  imageUrls?: string[];
+  status?: string;
+  sellerSince?: string;
   description: string;
   sellerName: string;
   sellerVerified: boolean;

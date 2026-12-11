@@ -128,7 +128,32 @@ export async function getAdvertBySlug(
   slug: string,
 ): Promise<MockAdvertDetail | null> {
   try {
-    return await fetchApi<MockAdvertDetail>(`/adverts/${slug}`);
+    const raw = await fetchApi<MockAdvertDetail & {
+      images?: { url: string }[];
+      category?: { name: string };
+      campus?: { name: string };
+      institution?: { name: string; state?: { name: string } };
+      seller?: { fullName?: string; isVerifiedStudent?: boolean; whatsappNumber?: string; phone?: string; createdAt?: string };
+      viewsCount?: number;
+      contactClicks?: number;
+    }>(`/adverts/${encodeURIComponent(slug)}`);
+    const imageUrls = raw.images?.map((image) => image.url).filter(Boolean) ?? raw.imageUrls ?? [];
+    return {
+      ...raw,
+      priceNgn: Number(raw.priceNgn),
+      thumbnailUrl: imageUrls[0] ?? raw.thumbnailUrl ?? null,
+      imageUrls,
+      categoryName: raw.category?.name ?? raw.categoryName ?? "General",
+      campusName: raw.campus?.name ?? raw.campusName ?? "",
+      institutionName: raw.institution?.name ?? raw.institutionName ?? "",
+      stateName: raw.institution?.state?.name ?? raw.stateName ?? "",
+      sellerName: raw.seller?.fullName ?? raw.sellerName ?? "Seller",
+      sellerVerified: raw.seller?.isVerifiedStudent ?? raw.sellerVerified ?? false,
+      whatsappPhone: raw.seller?.whatsappNumber || raw.seller?.phone || raw.whatsappPhone || "",
+      sellerSince: raw.seller?.createdAt ?? raw.sellerSince,
+      views: raw.viewsCount ?? raw.views ?? 0,
+      clicks: raw.contactClicks ?? raw.clicks ?? 0,
+    };
   } catch {
     const example = MOCK_ADVERTS.find((item) => item.slug === slug || item.id === slug);
     return example ? { ...example, isDemo: true } : null;
