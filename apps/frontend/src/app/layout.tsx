@@ -70,14 +70,14 @@ export default function RootLayout({
           {children}
         </main>
 
-        <footer className="relative mt-20 border-t border-white/[0.08] bg-nca-canvas">
+        <footer className="relative mt-10 border-t border-white/[0.08] bg-nca-canvas">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-px left-1/2 h-px w-2/3 max-w-4xl -translate-x-1/2 bg-gradient-to-r from-transparent via-blue-500/25 to-transparent"
           />
 
-          <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
-            <div className="grid gap-10 md:grid-cols-12 lg:gap-12">
+          <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+            <div className="grid grid-cols-2 gap-x-6 gap-y-7 md:grid-cols-12 lg:gap-8">
               <div className="col-span-2 md:col-span-5">
                 <Link
                   href="/"
@@ -101,7 +101,7 @@ export default function RootLayout({
                   </span>
                 </Link>
 
-                <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">
+                <p className="mt-2 max-w-sm text-sm leading-relaxed text-slate-400">
                   A student-to-student marketplace for buying, selling, and
                   connecting across Nigerian campuses.
                 </p>
@@ -111,7 +111,7 @@ export default function RootLayout({
                 <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-200">
                   Marketplace
                 </h2>
-                <ul className="mt-4 space-y-2.5">
+                <ul className="mt-3 space-y-2">
                   <FooterLink href="/browse">Browse listings</FooterLink>
                   <FooterLink href="/categories">Categories</FooterLink>
                   <FooterLink href="/requests">Requests / ISO</FooterLink>
@@ -123,7 +123,7 @@ export default function RootLayout({
                 <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-200">
                   Support
                 </h2>
-                <ul className="mt-4 space-y-2.5">
+                <ul className="mt-3 space-y-2">
                   <FooterLink href="/help">Help centre</FooterLink>
                   <FooterLink href="/help#safety">Safety tips</FooterLink>
                   <FooterLink href="/help#report">Report a listing</FooterLink>
@@ -142,16 +142,15 @@ export default function RootLayout({
                 <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-200">
                   For sellers
                 </h2>
-                <ul className="mt-4 space-y-2.5">
+                <ul className="mt-3 space-y-2">
                   <FooterLink href="/seller">Seller dashboard</FooterLink>
-                  <FooterLink href="/seller">Post an advert</FooterLink>
                   <FooterLink href="/help#selling">Selling safely</FooterLink>
                   <FooterLink href="/requests">Buyer requests</FooterLink>
                 </ul>
               </nav>
             </div>
 
-            <div className="mt-12 flex flex-col gap-4 border-t border-white/[0.06] pt-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-8 flex flex-col gap-3 border-t border-white/[0.06] pt-5 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-xs text-slate-400">
                 © {new Date().getFullYear()} NCA Campus Market. All rights reserved.
               </p>

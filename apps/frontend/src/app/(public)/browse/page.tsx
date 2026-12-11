@@ -151,8 +151,8 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
       </section>
 
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        <details className="group rounded-2xl border border-white/10 bg-nca-card">
-          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-4 py-3 text-sm font-semibold text-white hover:bg-white/[0.04] [&::-webkit-details-marker]:hidden sm:px-5">
+        <details className="group">
+          <summary className="inline-flex min-h-11 max-w-full cursor-pointer list-none items-center justify-between gap-4 rounded-xl border border-blue-400/40 bg-blue-400/10 px-4 py-2 text-sm font-semibold text-white transition-colors hover:border-blue-300/70 hover:bg-blue-400/20 [&::-webkit-details-marker]:hidden">
             <span className="flex items-center gap-3">
               <svg aria-hidden="true" className="h-5 w-5 text-blue-300" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M7 12h10m-7 5h4" /></svg>
               Search &amp; filters
@@ -163,7 +163,7 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
           <form
           action="/browse"
           method="get"
-          className="border-t border-white/10 p-4 sm:p-5"
+          className="mt-3 rounded-2xl border border-white/10 bg-nca-card p-4 sm:p-5"
         >
           <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_130px_130px_auto] lg:items-end">
             <label className="block">
