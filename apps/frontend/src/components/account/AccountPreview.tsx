@@ -37,8 +37,8 @@ export default function AccountPreview() {
     if (code !== "123456") { setError("Use the example code 123456."); return; }
     try {
       sessionStorage.setItem("nca-demo-account", "active");
-      const saved = Number(sessionStorage.getItem("nca-demo-verification") || 0);
-      if (!Number.isInteger(saved) || saved < 1 || saved > 5) sessionStorage.setItem("nca-demo-verification", "1");
+      const saved = Number(sessionStorage.getItem("nca-demo-verification-v2") || 0);
+      if (!Number.isInteger(saved) || saved < 1 || saved > 4) sessionStorage.setItem("nca-demo-verification-v2", "1");
     } catch { /* Preview remains usable without storage. */ }
     setError(""); setStep("done"); setPrompt(true);
   }
