@@ -239,3 +239,8 @@ main:has(.category-page) + footer {
 main:has(.policy-page) + footer {
   margin-top: 0;
 }
+
+/* Keep the support content close to the shared footer. */
+main:has(.help-page) + footer {
+  margin-top: 0;
+}
