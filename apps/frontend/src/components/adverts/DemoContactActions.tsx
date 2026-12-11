@@ -13,6 +13,8 @@ const social: { name: Exclude<Method, "Message seller">; icon: ReactNode }[] = [
 
 export default function DemoContactActions({ title }: { title: string }) {
   const [selected, setSelected] = useState<Method | null>(null);
+  const [draft, setDraft] = useState("");
+  const [demoMessages, setDemoMessages] = useState<string[]>([]);
   return (
     <div className="mt-4 space-y-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -22,7 +24,16 @@ export default function DemoContactActions({ title }: { title: string }) {
         </div>
       </div>
       <p className="text-xs text-slate-400">Demo actions — no real messages are sent.</p>
-      {selected && <div role="status" className="rounded-xl border border-blue-300/20 bg-blue-400/[0.08] px-4 py-3 text-sm text-slate-200"><div className="flex items-start justify-between gap-3"><p><strong>{selected} preview</strong><br />This would open contact with the seller about “{title}”.</p><button type="button" onClick={() => setSelected(null)} aria-label="Close contact preview" className="min-h-11 min-w-11 rounded-lg text-lg hover:bg-white/5">×</button></div></div>}
+      {selected && <section aria-label={`${selected} preview`} className="rounded-xl border border-blue-300/20 bg-blue-400/[0.08] px-4 py-3 text-sm text-slate-200">
+        <div className="flex items-start justify-between gap-3"><div><p className="font-bold">{selected} preview</p><p className="mt-1 text-xs text-slate-400">About: {title}</p></div><button type="button" onClick={() => setSelected(null)} aria-label="Close contact preview" className="min-h-11 min-w-11 rounded-lg text-lg hover:bg-white/5">×</button></div>
+        {selected === "Message seller" ? <>
+          {demoMessages.length > 0 && <div aria-live="polite" className="mt-3 space-y-2">{demoMessages.map((message, index) => <p key={index} className="ml-auto w-fit max-w-full break-words rounded-xl bg-red-400/10 px-3 py-2 text-sm text-slate-100">{message}</p>)}</div>}
+          <form className="mt-3 flex flex-wrap gap-2" onSubmit={(event) => { event.preventDefault(); if (!draft.trim()) return; setDemoMessages((messages) => [...messages, draft.trim()]); setDraft(""); }}>
+            <label className="sr-only" htmlFor="demo-message">Your demo message</label><input id="demo-message" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Ask about this listing…" maxLength={500} className="min-h-11 min-w-0 flex-1 rounded-xl border border-white/15 bg-nca-canvas px-3 text-sm text-white placeholder:text-slate-400" /><button type="submit" className="min-h-11 rounded-xl bg-nca-red px-4 text-sm font-bold text-white hover:bg-nca-red-dark">Send demo</button>
+          </form>
+          <p className="mt-2 text-xs text-slate-400">Preview only. Messages are not sent or saved.</p>
+        </> : <p className="mt-2 text-sm text-slate-300">A seller’s {selected} profile would open here once they connect and enable it.</p>}
+      </section>}
     </div>
   );
 }
