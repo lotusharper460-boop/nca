@@ -547,7 +547,7 @@ export default function SiteHeader() {
           Saved items
         </Link>
         <Link
-          href="/seller#demo-listing"
+          href="/seller/new"
           onClick={closeAll}
           className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[12.5px] font-medium text-slate-300 transition-colors hover:bg-white/[0.06] hover:text-white"
         >
@@ -1055,7 +1055,7 @@ export default function SiteHeader() {
             </div>
 
             <Link
-              href="/seller#demo-listing"
+              href="/seller/new"
               onClick={closeAll}
               className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-nca-red px-4 py-3 text-sm font-bold text-white shadow-lg shadow-nca-red/20 transition-colors hover:bg-nca-red-dark active:scale-[0.98]"
             >
