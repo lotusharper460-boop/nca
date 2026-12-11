@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Icon from "@/components/ui/Icon";
-import { submitAdvertReport } from "@/lib/api-client";
 
 interface ReportAdvertDialogProps {
   advertId: string;
@@ -74,26 +73,16 @@ export default function ReportAdvertDialog({
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const reason = String(formData.get("reason") ?? "").trim();
-    const details = String(formData.get("details") ?? "").trim();
+    // Sample details remain in this form and are never sent or saved.
 
     if (!reason) {
       setStatus("error");
-      setError("Choose a reason so the moderation team can review this advert.");
+      setError("Choose a reason for this example report.");
       return;
     }
 
-    setStatus("sending");
     setError("");
-
-    try {
-      await submitAdvertReport({ advertId, reason, details: details || undefined });
-      setStatus("sent");
-    } catch {
-      setStatus("error");
-      setError(
-        "We could not send the report right now. Please try again, or email support@ncacampus.com.ng.",
-      );
-    }
+    setStatus("sent");
   };
 
   const supportHref = `mailto:support@ncacampus.com.ng?subject=${encodeURIComponent(
@@ -132,8 +121,7 @@ export default function ReportAdvertDialog({
                   Report this advert
                 </h2>
                 <p className="mt-1 text-[12px] leading-relaxed text-slate-400">
-                  Reports go to the NCA moderation team. They are not shown to the
-                  seller.
+                  Demo only: do not enter personal information. Nothing is sent or saved.
                 </p>
               </div>
               <button
@@ -152,10 +140,10 @@ export default function ReportAdvertDialog({
                   <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
                   <div>
                     <p className="text-[12.5px] font-semibold text-emerald-200">
-                      Report received
+                      Example report completed
                     </p>
                     <p className="mt-0.5 text-[11.5px] leading-relaxed text-slate-300">
-                      Thank you. The moderation team will review this listing.
+                      This was a preview only. No report was sent to moderation.
                     </p>
                   </div>
                 </div>
@@ -201,7 +189,7 @@ export default function ReportAdvertDialog({
                     name="details"
                     rows={3}
                     maxLength={1000}
-                    placeholder="Tell the moderation team what you noticed."
+                    placeholder="Use sample details only."
                     className="w-full resize-y rounded-xl border border-white/10 bg-[#0A1020] px-3 py-2.5 text-[12.5px] leading-relaxed text-white placeholder:text-slate-500 focus:border-blue-400/60 focus:outline-none"
                   />
                 </label>
@@ -231,7 +219,7 @@ export default function ReportAdvertDialog({
                     disabled={status === "sending"}
                     className="flex-1 rounded-xl bg-nca-red px-4 py-2.5 text-[12.5px] font-bold text-white transition-colors hover:bg-nca-red-dark disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    {status === "sending" ? "Sending…" : "Send report"}
+                    {status === "sending" ? "Processing…" : "Preview report"}
                   </button>
                 </div>
               </form>

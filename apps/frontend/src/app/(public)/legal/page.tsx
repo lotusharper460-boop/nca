@@ -59,7 +59,7 @@ export default function LegalPage() {
           <section id="privacy" className="scroll-mt-24 rounded-2xl border border-white/10 bg-nca-card p-5 sm:p-6" aria-labelledby="privacy-title">
             <div className="flex items-center gap-2"><Icon name="shield" className="h-5 w-5 text-blue-300" /><h2 id="privacy-title" className="text-lg font-bold text-white">Privacy</h2></div>
             <div className="mt-3 space-y-3 text-sm leading-relaxed text-slate-300">
-              <p>This preview stores your selected campus, saved listings, and notification read state in your browser’s local storage. Those preferences stay on your device.</p>
+              <p>This preview stores your selected campus, saved listings, and notification read state in your browser’s local storage. Demo account, verification and seller listing progress may also be kept in your browser tab’s session storage. These stay on your device.</p>
               <p>When external contact options are available, information shared through them is handled by those services. Do not send sensitive documents or passwords to another user.</p>
               <p>For a data question or deletion request, email <a href="mailto:support@ncacampus.com.ng" className="font-semibold text-blue-300 underline underline-offset-2 hover:text-blue-200">support@ncacampus.com.ng</a>.</p>
             </div>

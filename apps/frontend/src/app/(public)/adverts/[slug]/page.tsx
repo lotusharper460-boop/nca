@@ -83,7 +83,7 @@ export default async function AdvertDetailPage({ params }: { params: Promise<{ s
             <p className="mt-4 text-3xl font-extrabold tracking-tight text-white">₦{advert.priceNgn.toLocaleString("en-NG")}{advert.listingDetails?.pricePeriod && <span className="text-base font-normal text-slate-300"> / {advert.listingDetails.pricePeriod}</span>}</p>
             {advert.isDemo ? <p className="mt-1 text-sm text-slate-300">Negotiable <span className="text-xs text-slate-400">(example)</span></p> : advert.isNegotiable !== undefined && <p className="mt-1 text-sm text-slate-300">{advert.isNegotiable ? "Negotiable" : "Fixed price"}</p>}
             {advert.isDemo ? <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-300"><span aria-hidden="true" className="h-2 w-2 rounded-full bg-emerald-400" />Available · example</p> : statusLabel && <p className="mt-3 text-sm font-semibold text-slate-300">{statusLabel}</p>}
-            <div className="mt-4 flex flex-wrap items-center gap-3"><ShareListing title={advert.title} />{!advert.isDemo && <ReportAdvertDialog advertId={advert.id} advertTitle={advert.title} />}</div>
+            <div className="mt-4 flex flex-wrap items-center gap-3"><ShareListing title={advert.title} /><ReportAdvertDialog advertId={advert.id} advertTitle={advert.title} /></div>
           </section>
 
           <section className="rounded-2xl border border-white/10 bg-nca-card p-5" aria-labelledby="seller-title">

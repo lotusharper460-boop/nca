@@ -4,6 +4,7 @@ import { FeatureSwitchKey } from "@nca/shared";
 import { getPublicPlatformConfig } from "@/lib/api-client";
 import { MOCK_ADVERTS } from "@/lib/mock-data";
 import Icon from "@/components/ui/Icon";
+import SellerDemo from "@/components/account/SellerDemo";
 
 export const metadata: Metadata = {
   title: "Seller Dashboard | NCA Campus Market",
@@ -32,8 +33,7 @@ export default async function SellerDashboardPage() {
             Seller dashboard
           </h1>
           <p className="mt-1.5 max-w-xl text-[13px] leading-relaxed text-slate-400">
-            Sample listings and contact activity. Account and advert-management
-            APIs are not connected in this preview.
+            Explore example listings and try creating or managing a local demo listing.
           </p>
         </div>
         <Link
@@ -45,16 +45,7 @@ export default async function SellerDashboardPage() {
         </Link>
       </div>
 
-      <div className="mt-5 rounded-2xl border border-amber-400/15 bg-amber-400/[0.04] px-4 py-3">
-        <p className="flex items-start gap-2 text-[11.5px] leading-relaxed text-slate-400">
-          <Icon name="help" className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
-          <span>
-            New advert posting is not enabled yet because the creation API is not
-            part of this build. The listings below are sample data for reviewing the
-            dashboard layout.
-          </span>
-        </p>
-      </div>
+      <SellerDemo />
 
       <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded-2xl border border-white/10 bg-nca-card p-4">
@@ -142,14 +133,7 @@ export default async function SellerDashboardPage() {
         </div>
       </section>
 
-      <div className="mt-6 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4">
-        <p className="text-[11.5px] leading-relaxed text-slate-400">
-          <span className="font-semibold text-slate-300">Read-only preview:</span>{" "}
-          editing, renewing, and marking listings as sold will be enabled when the
-          seller account API is connected. Contact support if you need help with a
-          live listing.
-        </p>
-      </div>
+
     </div>
   );
 }

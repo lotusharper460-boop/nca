@@ -8,7 +8,7 @@ export default async function AdminDashboardPage() {
       <div>
         <h1 className="text-2xl font-bold text-white">NCA Admin Control Panel</h1>
         <p className="text-sm text-gray-400">
-          Role-scoped controls for Super Admin, Moderator, and Finance.
+          Demo view of platform settings. No changes or moderation actions are performed.
         </p>
       </div>
 
@@ -17,8 +17,7 @@ export default async function AdminDashboardPage() {
           Monetization &amp; Policy Feature Switches
         </h2>
         <p className="text-xs text-gray-400">
-          Phase 0 defaults all revenue switches to OFF. Super Admin can toggle
-          any switch via <code className="text-gray-200 bg-gray-800 px-1.5 py-0.5 rounded">PATCH /api/v1/settings/features/:key</code>.
+          Example feature settings are shown below. Controls are read-only in this demo.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {Object.entries(config.features).map(([key, enabled]) => (
