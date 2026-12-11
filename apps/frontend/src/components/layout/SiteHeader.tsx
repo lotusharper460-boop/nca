@@ -346,7 +346,7 @@ export default function SiteHeader() {
             return (
               <Link
                 key={item.id}
-                href={`/adverts/${item.slug || item.id}`}
+                href={item.isDemo ? "/saved" : `/adverts/${item.slug || item.id}`}
                 onClick={closeAll}
                 className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-white/[0.05]"
               >
@@ -355,7 +355,7 @@ export default function SiteHeader() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[12.5px] font-semibold text-slate-100">
-                    {item.title}
+                    {item.isDemo ? `Example: ${item.title}` : item.title}
                   </span>
                   <span className="mt-0.5 flex items-center gap-1.5 text-[11px]">
                     <span className="font-bold text-white">{priceLabel(item.price)}</span>

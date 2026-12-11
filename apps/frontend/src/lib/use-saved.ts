@@ -16,6 +16,7 @@ export interface SavedProduct {
   isFeatured?: boolean;
   isSponsored?: boolean;
   condition?: string;
+  isDemo?: boolean;
 }
 
 function isSavedProduct(value: unknown): value is SavedProduct {

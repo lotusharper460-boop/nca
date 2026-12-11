@@ -18,14 +18,14 @@ export default function HomeListings({ items, featuredEnabled, isDemo }: Props) 
   // This is a preview of the fetched page, not a complete campus search.
   const matching = isAll ? items : items.filter((item) => item.campusName === campus || item.institutionName === campus);
   const featured = featuredEnabled ? matching.filter((item) => item.isFeatured).slice(0, 8) : [];
-  const recent = matching.filter((item) => !featured.some((ad) => ad.id === item.id)).slice(0, 8);
+  const recent = matching.filter((item) => !featured.some((ad) => ad.id === item.id)).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0, 8);
   const browseHref = isAll ? "/browse" : `/browse?${new URLSearchParams({ campus })}`;
   const card = (advert: AdvertSummaryDto) => (
     <ProductCard key={advert.id} product={{
       id: advert.id, slug: advert.slug, title: advert.title, price: advert.priceNgn,
       campus: advert.campusName, category: advert.categoryName || "General",
       image: advert.thumbnailUrl ?? undefined, isFeatured: advert.isFeatured,
-      isSponsored: advert.isSponsored, condition: advert.condition || "Used",
+      isSponsored: advert.isSponsored, condition: advert.condition, isDemo,
     }} />
   );
 
@@ -49,7 +49,7 @@ export default function HomeListings({ items, featuredEnabled, isDemo }: Props) 
         <div className="flex items-end justify-between gap-4 border-b border-white/[0.08] pb-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-300">{isAll ? "Across campuses" : campus}</p>
-            <h2 className="mt-1 text-xl font-bold tracking-tight text-white sm:text-2xl">Recently added</h2>
+            <h2 className="mt-1 text-xl font-bold tracking-tight text-white sm:text-2xl">Recently posted</h2>
           </div>
           <Link href={browseHref} className="shrink-0 text-sm font-semibold text-red-300 hover:text-red-200">Browse everything →</Link>
         </div>

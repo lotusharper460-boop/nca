@@ -18,7 +18,7 @@ export default function BrowseProductCard({ advert, isDemo }: Props) {
     id: advert.id, slug: advert.slug, title: advert.title, price: advert.priceNgn,
     campus: advert.campusName, category: advert.categoryName || "General",
     image: advert.thumbnailUrl ?? undefined, isFeatured: advert.isFeatured,
-    isSponsored: advert.isSponsored, condition,
+    isSponsored: advert.isSponsored, condition, isDemo,
   };
 
   return (
@@ -32,11 +32,11 @@ export default function BrowseProductCard({ advert, isDemo }: Props) {
           {!isDemo && advert.isSponsored && <span className="rounded-md bg-white/90 px-2 py-1 text-xs font-semibold text-slate-900">Sponsored</span>}
           {!isDemo && advert.isFeatured && <span className="rounded-md bg-nca-red px-2 py-1 text-xs font-semibold text-white">Featured</span>}
         </div>
-        {!isDemo && <div className="absolute right-3 top-3 z-20"><SaveButton product={product} /></div>}
+        <div className="absolute right-3 top-3 z-20"><SaveButton product={product} /></div>
       </div>
       <div className="pointer-events-none relative z-20 flex flex-1 flex-col p-4">
         <p className="text-xs font-semibold text-blue-300">{product.category}</p>
-        <h2 className="mt-1.5 line-clamp-2 text-base font-bold leading-snug text-white">{advert.title}</h2>
+        <h3 className="mt-1.5 line-clamp-2 text-base font-bold leading-snug text-white">{advert.title}</h3>
         <p className="mt-2 text-sm text-slate-300">{advert.campusName}</p>
         {details?.summary && <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-300">{details.summary}</p>}
         {(details?.listingType || condition) && (

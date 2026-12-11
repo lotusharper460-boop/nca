@@ -85,6 +85,8 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
     limit: 20,
   });
 
+  const featured = items.filter((item) => item.isFeatured);
+  const recent = items.filter((item) => !item.isFeatured).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
   const hasFilters = Boolean(q || category || campus || minPrice || maxPrice);
   const start = meta.total === 0 ? 0 : (meta.page - 1) * meta.limit + 1;
   const end = Math.min(meta.page * meta.limit, meta.total);
@@ -355,10 +357,24 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-              {items.map((advert) => (
-                <BrowseProductCard key={advert.id} advert={advert} isDemo={Boolean(isDemo)} />
-              ))}
+            <div className="space-y-10">
+              {featured.length > 0 && (
+                <section aria-labelledby="featured-title">
+                  <h2 id="featured-title" className="mb-4 text-xl font-bold text-white">Featured</h2>
+                  <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+                    {featured.map((advert) => <BrowseProductCard key={advert.id} advert={advert} isDemo={Boolean(isDemo)} />)}
+                  </div>
+                </section>
+              )}
+              {recent.length > 0 && (
+                <section aria-labelledby="recent-title">
+                  <h2 id="recent-title" className="mb-4 text-xl font-bold text-white">Recently posted</h2>
+                  <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+                    {recent.map((advert) => <BrowseProductCard key={advert.id} advert={advert} isDemo={Boolean(isDemo)} />)}
+                  </div>
+                </section>
+              )}
+              {meta.totalPages > 1 && <p className="text-sm text-slate-400">Listings are grouped and sorted within this page.</p>}
             </div>
           )}
         </div>

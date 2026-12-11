@@ -49,6 +49,8 @@ export default function SavedItems() {
         </button>
       </div>
 
+      {items.some((item) => item.isDemo) && <p role="status" className="mb-4 rounded-xl border border-amber-300/20 bg-amber-400/[0.06] px-4 py-3 text-sm text-amber-100">Example listings are for demonstration only and cannot be purchased.</p>}
+
       <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
         {items.map((product) => (
           <ProductCard key={product.id} product={product} />
