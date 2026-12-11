@@ -36,7 +36,13 @@ export interface AdvertSummaryDto {
   isFeatured: boolean;
   isSponsored?: boolean;
   createdAt: string;
-  condition?: string; // Added for product card display
+  condition?: string;
+  isNegotiable?: boolean;
+  listingDetails?: {
+    listingType?: "For sale" | "Rent" | "Service";
+    pricePeriod?: string;
+    summary?: string;
+  };
 }
 
 export interface AuthUserDto {

@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { searchAdverts } from "@/lib/api-client";
-import { ProductCard } from "@/components/ui";
+import BrowseProductCard from "@/components/ui/BrowseProductCard";
 import { CAMPUSES, ALL_CAMPUSES } from "@/lib/campuses";
 import { CATEGORIES } from "@/lib/categories";
 
@@ -115,10 +115,10 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
           : "Browse all listings";
 
   return (
-    <div className="min-h-screen bg-nca-canvas">
+    <div className="browse-page bg-nca-canvas">
       <section className="border-b border-white/[0.06] bg-nca-canvas">
         <div className="mx-auto max-w-7xl px-4 pb-8 pt-9 sm:px-6 sm:pt-12 lg:px-8">
-          {isDemo && <p role="status" className="mb-5 rounded-xl border border-amber-300/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-100">Live listings are unavailable. These are example listings, not live adverts.</p>}
+          {isDemo && <p role="status" className="mb-5 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-amber-300/20 bg-amber-400/[0.06] px-3 py-2 text-xs text-amber-100"><strong className="font-bold">Demo mode</strong><span>Live listings are unavailable. Examples cannot be purchased.</span></p>}
           <nav aria-label="Breadcrumb" className="text-[11px] text-slate-400">
             <Link href="/" className="hover:text-white">
               Home
@@ -135,7 +135,7 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
               <p className="mt-1.5 text-[13px] text-slate-400">
                 {meta.total > 0
                   ? `Showing ${start}–${end} of ${meta.total} ${
-                      meta.total === 1 ? "listing" : "listings"
+                      isDemo ? (meta.total === 1 ? "example" : "examples") : (meta.total === 1 ? "listing" : "listings")
                     }`
                   : "No matching listings yet"}
               </p>
@@ -355,21 +355,7 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
           ) : (
             <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
               {items.map((advert) => (
-                <ProductCard
-                  key={advert.id}
-                  product={{
-                    id: advert.id,
-                    slug: advert.slug,
-                    title: advert.title,
-                    price: advert.priceNgn,
-                    campus: advert.campusName,
-                    category: advert.categoryName || "General",
-                    image: advert.thumbnailUrl ?? undefined,
-                    isFeatured: advert.isFeatured,
-                    isSponsored: advert.isSponsored,
-                    condition: advert.condition || "Used",
-                  }}
-                />
+                <BrowseProductCard key={advert.id} advert={advert} isDemo={Boolean(isDemo)} />
               ))}
             </div>
           )}

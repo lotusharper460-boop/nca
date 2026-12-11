@@ -73,6 +73,7 @@ export class PostgresSearchAdapter implements SearchEnginePort {
         slug: row.slug,
         title: row.title,
         priceNgn: Number(row.priceNgn),
+        isNegotiable: row.isNegotiable,
         thumbnailUrl: row.images[0]?.url ?? null,
         categoryName: row.category.name,
         institutionName: row.institution.name,
