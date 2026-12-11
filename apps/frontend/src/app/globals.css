@@ -244,3 +244,8 @@ main:has(.policy-page) + footer {
 main:has(.help-page) + footer {
   margin-top: 0;
 }
+
+/* Keep notification activity close to the shared footer. */
+main:has(.notifications-page) + footer {
+  margin-top: 0;
+}
