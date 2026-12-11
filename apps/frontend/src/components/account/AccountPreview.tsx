@@ -1,26 +1,57 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 export default function AccountPreview() {
   const [step, setStep] = useState<"start" | "otp" | "done">("start");
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
-  useEffect(() => { try { if (sessionStorage.getItem("nca-demo-account") === "active") setStep("done"); } catch { /* Preview still works for this page. */ } }, []);
+  const [prompt, setPrompt] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    try { if (sessionStorage.getItem("nca-demo-account") === "active") setStep("done"); } catch { /* The preview remains usable in memory. */ }
+  }, []);
+  useEffect(() => {
+    if (!prompt) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    dialogRef.current?.querySelector<HTMLElement>("a, button")?.focus();
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") { setPrompt(false); return; }
+      if (event.key !== "Tab") return;
+      const controls = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])') ?? []);
+      if (!controls.length) return;
+      if (event.shiftKey && document.activeElement === controls[0]) { event.preventDefault(); controls[controls.length - 1].focus(); }
+      else if (!event.shiftKey && document.activeElement === controls[controls.length - 1]) { event.preventDefault(); controls[0].focus(); }
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => { document.removeEventListener("keydown", onKeyDown); document.body.style.overflow = overflow; previous?.focus(); };
+  }, [prompt]);
+
   function verify() {
     if (code !== "123456") { setError("Use the example code 123456."); return; }
-    try { sessionStorage.setItem("nca-demo-account", "active"); } catch { /* Keep state in memory. */ }
-    setError(""); setStep("done");
+    try {
+      sessionStorage.setItem("nca-demo-account", "active");
+      const saved = Number(sessionStorage.getItem("nca-demo-verification") || 0);
+      if (!Number.isInteger(saved) || saved < 1 || saved > 5) sessionStorage.setItem("nca-demo-verification", "1");
+    } catch { /* Preview remains usable without storage. */ }
+    setError(""); setStep("done"); setPrompt(true);
   }
-  function reset() { try { sessionStorage.removeItem("nca-demo-account"); } catch {} setCode(""); setStep("start"); }
-  return <section aria-labelledby="account-access-title" className="rounded-2xl border border-white/10 bg-nca-card p-5 sm:p-7">
-    <p className="text-xs font-bold uppercase tracking-[0.14em] text-blue-300">Buyer &amp; seller · Demo</p>
-    <h2 id="account-access-title" className="mt-2 text-xl font-bold text-white sm:text-2xl">{step === "done" ? "Welcome to your demo account" : "Sign in or create an account"}</h2>
-    <p className="mt-2 text-sm leading-6 text-slate-300">This is a local simulation. No Google sign-in, SMS, real account or identity checks are performed.</p>
-    {step === "start" && <><button type="button" onClick={() => setStep("otp")} className="mt-5 min-h-12 w-full rounded-xl bg-nca-red px-4 text-sm font-bold text-white hover:bg-nca-red-dark">Continue with Google · demo</button><p className="mt-2 text-xs text-slate-400">Uses an example account; Google will not open.</p></>}
-    {step === "otp" && <form onSubmit={e => { e.preventDefault(); verify(); }} className="mt-5 space-y-3"><p className="text-sm text-slate-300">Example phone verification: enter <strong className="text-white">123456</strong>. No message is sent.</p><label className="block text-sm font-semibold text-slate-200">Example code<input value={code} onChange={e => { setCode(e.target.value); setError(""); }} inputMode="numeric" autoComplete="off" maxLength={6} className="mt-2 w-full rounded-xl border border-white/15 bg-[#0a1423] px-3 py-3 text-sm text-white" /></label>{error && <p role="alert" className="text-sm text-red-300">{error}</p>}<button className="min-h-11 w-full rounded-xl bg-nca-red px-4 text-sm font-bold text-white hover:bg-nca-red-dark">Verify example code</button><button type="button" onClick={() => setStep("start")} className="min-h-11 text-sm font-semibold text-blue-300 hover:text-blue-200">Back</button></form>}
-    {step === "done" && <div role="status" className="mt-5 rounded-xl border border-blue-300/20 bg-blue-400/[0.06] p-4 text-sm leading-6 text-slate-200"><p className="font-bold text-white">Example account · Ada Student</p><p className="mt-1">Demo access is active in this browser tab only. It does not sign you in or verify your identity.</p><div className="mt-3 flex flex-wrap gap-x-4"><Link href="/verification" className="inline-flex min-h-11 items-center font-semibold text-blue-300 hover:text-blue-200">Try verification →</Link><Link href="/seller" className="inline-flex min-h-11 items-center font-semibold text-blue-300 hover:text-blue-200">Seller dashboard →</Link><button type="button" onClick={reset} className="min-h-11 font-semibold text-slate-300 hover:text-white">Reset demo</button></div></div>}
-    <div className="mt-6 border-t border-white/10 pt-4 text-sm leading-6 text-slate-300"><Link href="/verification" className="font-semibold text-blue-300 hover:text-blue-200">Explore verification</Link> or <Link href="/browse" className="font-semibold text-blue-300 hover:text-blue-200">browse example listings</Link>. Never enter real passwords, OTPs or identity details in this preview.</div>
-  </section>;
+  function reset() { try { sessionStorage.removeItem("nca-demo-account"); sessionStorage.removeItem("nca-demo-verification"); } catch {} setCode(""); setStep("start"); }
+
+  return <>
+    <section aria-labelledby="account-access-title" className="rounded-2xl border border-white/10 bg-nca-card p-5 sm:p-7">
+      <p className="text-xs font-bold uppercase tracking-[0.14em] text-blue-300">Account · Demo</p>
+      <h1 id="account-access-title" className="mt-2 text-xl font-bold text-white sm:text-2xl">{step === "done" ? "Demo account" : "Sign in or create an account"}</h1>
+      <p className="mt-2 text-sm leading-6 text-slate-300">Demo only: no real sign-in, SMS or identity check is performed.</p>
+      {step === "start" && <><button type="button" onClick={() => setStep("otp")} className="mt-5 min-h-12 w-full rounded-xl bg-nca-red px-4 text-sm font-bold text-white hover:bg-nca-red-dark">Continue with Google · demo</button><p className="mt-2 text-xs text-slate-400">Uses an example account; Google will not open.</p></>}
+      {step === "otp" && <form onSubmit={e => { e.preventDefault(); verify(); }} className="mt-5 space-y-3"><p className="text-sm text-slate-300">Enter example code <strong className="text-white">123456</strong>. No message is sent.</p><label className="block text-sm font-semibold text-slate-200">Example code<input value={code} onChange={e => { setCode(e.target.value); setError(""); }} inputMode="numeric" autoComplete="off" maxLength={6} className="mt-2 w-full rounded-xl border border-white/15 bg-[#0a1423] px-3 py-3 text-sm text-white" /></label>{error && <p role="alert" className="text-sm text-red-300">{error}</p>}<button className="min-h-11 w-full rounded-xl bg-nca-red px-4 text-sm font-bold text-white hover:bg-nca-red-dark">Continue</button><button type="button" onClick={() => setStep("start")} className="min-h-11 text-sm font-semibold text-blue-300 hover:text-blue-200">Back</button></form>}
+      {step === "done" && <div className="mt-5 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm text-slate-300"><p className="font-semibold text-white">Example account · Ada Student</p><p className="mt-1">Demo access is active in this browser tab only.</p><div className="mt-2 flex flex-wrap gap-x-4"><Link href="/verification" className="inline-flex min-h-11 items-center font-semibold text-blue-300 hover:text-blue-200">Continue verification →</Link><button type="button" onClick={reset} className="min-h-11 font-semibold text-slate-300 hover:text-white">Reset demo</button></div></div>}
+      <div className="mt-5 border-t border-white/10 pt-4 text-sm"><Link href="/safety" className="inline-flex min-h-10 items-center font-semibold text-blue-300 hover:text-blue-200">Trust &amp; safety</Link><span className="mx-3 text-slate-600" aria-hidden="true">·</span><Link href="/browse" className="inline-flex min-h-10 items-center font-semibold text-slate-300 hover:text-white">Browse listings</Link></div>
+    </section>
+    {prompt && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4" onMouseDown={event => { if (event.target === event.currentTarget) setPrompt(false); }}><div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="verify-modal-title" aria-describedby="verify-modal-description" className="w-full max-w-md rounded-2xl border border-white/15 bg-nca-card p-6 shadow-2xl shadow-black/50"><p className="text-xs font-bold uppercase tracking-[0.14em] text-blue-300">Next step · Demo</p><h2 id="verify-modal-title" className="mt-2 text-xl font-bold text-white">Continue to verification?</h2><p id="verify-modal-description" className="mt-2 text-sm leading-6 text-slate-300">Explore the verification steps now, or skip and return to them whenever you’re ready. This is a simulation; no identity checks are performed.</p><div className="mt-5 flex flex-col gap-2 sm:flex-row"><Link href="/verification" onClick={() => setPrompt(false)} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-nca-red px-4 text-sm font-bold text-white hover:bg-nca-red-dark">Continue verification</Link><Link href="/browse" onClick={() => setPrompt(false)} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/15 px-4 text-sm font-semibold text-slate-200 hover:bg-white/5">Skip for now</Link></div><button type="button" onClick={() => setPrompt(false)} className="mt-2 min-h-10 text-sm font-semibold text-slate-400 hover:text-white">Stay on account</button></div></div>}
+  </>;
 }
