@@ -249,3 +249,11 @@ main:has(.help-page) + footer {
 main:has(.notifications-page) + footer {
   margin-top: 0;
 }
+
+/* Keep the recovery page and footer together without changing other layouts. */
+main:has(.not-found-page) {
+  display: flex;
+}
+main:has(.not-found-page) + footer {
+  margin-top: 0;
+}
