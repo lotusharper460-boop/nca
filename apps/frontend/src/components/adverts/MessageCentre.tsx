@@ -71,7 +71,7 @@ export default function MessageCentre({ conversations, active, hasChat, demoList
         </aside>
 
         <section aria-label={`Conversation with ${active.name}`} className={`${hasChat ? "flex" : "hidden lg:flex"} min-h-0 min-w-0 flex-1 flex-col`}>
-          <header className="flex shrink-0 items-center gap-3 border-b border-white/10 px-3 py-3 sm:px-5">
+          <header className="sticky top-0 z-10 flex shrink-0 items-center gap-3 border-b border-white/10 bg-nca-card px-3 py-3 sm:px-5">
             <Link href="/messages" scroll={false} aria-label="Back to conversations" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/10 text-slate-300 hover:bg-white/5 lg:hidden"><Icon name="chevronRight" className="h-5 w-5 rotate-180" /></Link>
             <span className="relative shrink-0"><Avatar key={active.id} conversation={active} /><span aria-hidden="true" className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-nca-card bg-emerald-400" /></span>
             <div className="min-w-0 flex-1"><h2 className="truncate text-sm font-bold text-white">{active.name}</h2><p className="truncate text-xs text-emerald-300">Online · demo</p></div>
