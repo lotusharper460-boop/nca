@@ -5,6 +5,12 @@ export interface MockAdvertDetail extends AdvertSummaryDto {
   imageUrls?: string[];
   status?: string;
   sellerSince?: string;
+  sellerAvatarUrl?: string;
+  sellerId?: string;
+  categoryId?: string;
+  specifications?: Record<string, string>;
+  pickupDetails?: string;
+  contactMethods?: { type: "whatsapp" | "social"; url: string; enabled: boolean }[];
   description: string;
   sellerName: string;
   sellerVerified: boolean;
@@ -16,6 +22,7 @@ export interface MockAdvertDetail extends AdvertSummaryDto {
 export const MOCK_ADVERTS: MockAdvertDetail[] = [
   {
     id: "adv-1",
+    specifications: { Storage: "128GB", Colour: "Midnight", "Battery health": "91%" },
     listingDetails: { listingType: "For sale", summary: "128GB · 91% battery health" },
     slug: "iphone-13-128gb-uk-used-unilag",
     title: "iPhone 13 128GB (UK Used, Face ID Active)",
@@ -39,6 +46,7 @@ export const MOCK_ADVERTS: MockAdvertDetail[] = [
   },
   {
     id: "adv-2",
+    specifications: { Processor: "Core i5", Memory: "16GB RAM", Storage: "512GB SSD" },
     listingDetails: { listingType: "For sale", summary: "Core i5 · 16GB RAM · 512GB SSD" },
     slug: "hp-elitebook-840-g6-core-i5-oau",
     title: "HP EliteBook 840 G6 Core i5 16GB RAM / 512GB SSD",

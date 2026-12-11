@@ -32,6 +32,7 @@ async function fetchApi<T>(path: string, init?: RequestInit): Promise<T> {
 export interface AdvertSearchParams {
   q?: string;
   categoryId?: string;
+  sellerId?: string;
   institutionId?: string;
   campusId?: string;
   stateId?: string;
@@ -81,6 +82,7 @@ export async function searchAdverts(
   }
 
   const filtered = MOCK_ADVERTS.filter((item) => {
+    if (params.sellerId && item.sellerId !== params.sellerId) return false;
     if (
       params.categoryId &&
       item.categoryName.toLowerCase() !== params.categoryId.toLowerCase()
@@ -133,7 +135,7 @@ export async function getAdvertBySlug(
       category?: { name: string };
       campus?: { name: string };
       institution?: { name: string; state?: { name: string } };
-      seller?: { fullName?: string; isVerifiedStudent?: boolean; whatsappNumber?: string; phone?: string; createdAt?: string };
+      seller?: { id?: string; fullName?: string; avatarUrl?: string; isVerifiedStudent?: boolean; createdAt?: string };
       viewsCount?: number;
       contactClicks?: number;
     }>(`/adverts/${encodeURIComponent(slug)}`);
@@ -149,7 +151,9 @@ export async function getAdvertBySlug(
       stateName: raw.institution?.state?.name ?? raw.stateName ?? "",
       sellerName: raw.seller?.fullName ?? raw.sellerName ?? "Seller",
       sellerVerified: raw.seller?.isVerifiedStudent ?? raw.sellerVerified ?? false,
-      whatsappPhone: raw.seller?.whatsappNumber || raw.seller?.phone || raw.whatsappPhone || "",
+      whatsappPhone: "",
+      sellerAvatarUrl: raw.seller?.avatarUrl ?? raw.sellerAvatarUrl,
+      sellerId: raw.seller?.id ?? raw.sellerId,
       sellerSince: raw.seller?.createdAt ?? raw.sellerSince,
       views: raw.viewsCount ?? raw.views ?? 0,
       clicks: raw.contactClicks ?? raw.clicks ?? 0,

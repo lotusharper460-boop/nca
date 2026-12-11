@@ -31,8 +31,6 @@ export class AdvertsService {
             id: true,
             fullName: true,
             avatarUrl: true,
-            phone: true,
-            whatsappNumber: true,
             isVerifiedStudent: true,
             isPremium: true,
             createdAt: true,

@@ -9,6 +9,7 @@ export class AdvertsController {
   search(
     @Query('q') q?: string,
     @Query('categoryId') categoryId?: string,
+    @Query('sellerId') sellerId?: string,
     @Query('stateId') stateId?: string,
     @Query('institutionId') institutionId?: string,
     @Query('campusId') campusId?: string,
@@ -20,6 +21,7 @@ export class AdvertsController {
     return this.advertsService.searchAdverts({
       q,
       categoryId,
+      sellerId,
       stateId,
       institutionId,
       campusId,
