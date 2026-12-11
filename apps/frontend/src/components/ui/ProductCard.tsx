@@ -18,11 +18,11 @@ export default function ProductCard({ product }: ProductCardProps) {
 
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-nca-card transition-colors hover:border-white/20">
-      <Link
+      {!product.isDemo && <Link
         href={href}
         className="absolute inset-0 z-10 rounded-2xl"
         aria-label={`View ${product.title}`}
-      />
+      />}
 
       <div className="relative aspect-[4/3] overflow-hidden bg-white/[0.04]">
         <ProductImage src={product.image} alt={product.title} />
@@ -33,12 +33,13 @@ export default function ProductCard({ product }: ProductCardProps) {
         />
 
         <div className="pointer-events-none absolute left-2 top-2 z-20 flex max-w-[calc(100%-3.25rem)] flex-wrap gap-1">
-          {product.isSponsored && (
+          {product.isDemo && <span className="rounded-md bg-slate-900/90 px-2 py-1 text-xs font-bold text-white">Example</span>}
+          {!product.isDemo && product.isSponsored && (
             <span className="rounded-md bg-white/90 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-slate-800">
               Sponsored
             </span>
           )}
-          {product.isFeatured && (
+          {!product.isDemo && product.isFeatured && (
             <span className="rounded-md bg-nca-red px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-white">
               Featured
             </span>
@@ -49,9 +50,9 @@ export default function ProductCard({ product }: ProductCardProps) {
           <SaveButton product={product} size="sm" />
         </div>
 
-        <span className="pointer-events-none absolute bottom-2 left-2 z-20 max-w-[calc(100%-1rem)] truncate rounded-md bg-black/70 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.08em] text-white">
-          {product.condition || "Used"}
-        </span>
+        {product.condition && <span className="pointer-events-none absolute bottom-2 left-2 z-20 max-w-[calc(100%-1rem)] truncate rounded-md bg-black/70 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.08em] text-white">
+          {product.condition}
+        </span>}
       </div>
 
       <div className="pointer-events-none relative z-20 flex flex-1 flex-col p-3.5 sm:p-4">
