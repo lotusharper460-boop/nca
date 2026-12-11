@@ -258,3 +258,8 @@ main:has(.not-found-page) {
 main:has(.not-found-page) + footer {
   margin-top: 0;
 }
+
+/* Keep the account and safety pages close to the shared footer. */
+main:has(.account-page) + footer {
+  margin-top: 0;
+}
