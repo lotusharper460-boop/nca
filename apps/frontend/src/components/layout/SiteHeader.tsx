@@ -10,7 +10,6 @@ import { useCampus } from "@/lib/use-campus";
 import { CATEGORIES, getCategory } from "@/lib/categories";
 import {
   INBOX_CONVERSATIONS,
-  NOTIFICATIONS,
   UNREAD_MESSAGE_COUNT,
 } from "@/lib/inbox-data";
 import { useSaved } from "@/lib/use-saved";
@@ -459,11 +458,12 @@ export default function SiteHeader() {
         </span>
       </div>
       <div className="p-1.5">
-        {NOTIFICATIONS.slice(0, 3).map((notification) => (
+        {notifications.visible.length === 0 && <p className="px-4 py-5 text-center text-sm text-slate-400">No notifications to show.</p>}
+        {notifications.visible.slice(0, 3).map((notification) => (
           <Link
             key={notification.id}
             href={notification.href}
-            onClick={closeAll}
+            onClick={() => { notifications.markRead(notification.id); closeAll(); }}
             className="flex items-start gap-3 rounded-xl p-2.5 transition-colors hover:bg-white/[0.05]"
           >
             <span
