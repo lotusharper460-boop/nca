@@ -263,3 +263,8 @@ main:has(.not-found-page) + footer {
 main:has(.account-page) + footer {
   margin-top: 0;
 }
+
+/* Keep seller content connected to the shared footer. */
+main:has(.seller-page) + footer {
+  margin-top: 0;
+}
