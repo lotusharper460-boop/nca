@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { AdvertSummaryDto } from "@nca/shared";
 import ProductImage from "./ProductImage";
+import Icon from "./Icon";
 import SaveButton from "./SaveButton";
 
 interface Props {
@@ -37,7 +38,7 @@ export default function BrowseProductCard({ advert, isDemo }: Props) {
       <div className="pointer-events-none relative z-20 flex flex-1 flex-col p-3 sm:p-4">
         <p className="text-xs font-semibold text-blue-300">{product.category}</p>
         <h3 className="mt-1.5 line-clamp-2 text-sm font-bold leading-snug text-white sm:text-base">{advert.title}</h3>
-        <p className="mt-1.5 text-xs text-slate-300 sm:text-sm">{advert.campusName}</p>
+        <p className="mt-1.5 flex items-start gap-1 text-xs text-slate-300 sm:text-sm"><Icon name="pin" className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-300" /><span className="break-words">{advert.campusName}</span></p>
         {details?.summary && <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed sm:text-sm text-slate-300">{details.summary}</p>}
         {(details?.listingType || condition) && (
           <div className="mt-2 flex flex-wrap gap-1 text-xs sm:mt-3 sm:gap-2 text-slate-200">
