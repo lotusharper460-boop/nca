@@ -234,3 +234,8 @@ main:has(.message-centre) {
 main:has(.category-page) + footer {
   margin-top: 0;
 }
+
+/* Keep policy content and the shared footer visually connected. */
+main:has(.policy-page) + footer {
+  margin-top: 0;
+}
