@@ -205,3 +205,8 @@ input.bare-input:focus-visible {
 main:has(.browse-page) + footer {
   margin-top: 1.5rem;
 }
+
+/* The inbox uses the viewport rather than adding a page-length footer. */
+main:has(.message-centre) + footer {
+  display: none;
+}
