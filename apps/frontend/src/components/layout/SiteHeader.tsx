@@ -509,11 +509,11 @@ export default function SiteHeader() {
       <div className="border-b border-white/[0.08] bg-white/[0.02] px-4 py-3.5">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-700 text-sm font-bold text-white ring-1 ring-white/15">
-            A
+            <Icon name="user" className="h-5 w-5" />
           </span>
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-white">Ada Student</p>
-            <p className="mt-0.5 text-[10.5px] text-slate-400">Preview profile</p>
+            <p className="truncate text-sm font-semibold text-white">Your account</p>
+            <p className="mt-0.5 text-[10.5px] text-slate-400">Sign-in not connected</p>
           </div>
         </div>
         <p className="mt-2.5 flex items-center gap-1 text-[11px] text-slate-400">

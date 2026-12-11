@@ -1,27 +1,30 @@
-"use client";
-
-import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { CAMPUSES } from "@/lib/campuses";
-
-const inputClass = "mt-2 w-full rounded-xl border border-white/15 bg-[#0a1423] px-3.5 py-3 text-sm text-white placeholder:text-slate-500 disabled:cursor-not-allowed disabled:opacity-60";
+import Icon from "@/components/ui/Icon";
 
 export default function AccountPreview() {
-  const [mode, setMode] = useState<"signin" | "create">("signin");
-  const [showProfile, setShowProfile] = useState(false);
-  const [name, setName] = useState("");
-  const [campus, setCampus] = useState("");
-  function preview(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setShowProfile(true);
-  }
-  function selectMode(next: "signin" | "create") { setMode(next); setShowProfile(false); }
-
-  return <div className="rounded-2xl border border-white/10 bg-nca-card p-5 sm:p-7">
-    <div className="grid grid-cols-2 gap-1 rounded-xl bg-black/20 p-1" aria-label="Account options">
-      <button type="button" aria-pressed={mode === "signin"} onClick={() => selectMode("signin")} className={`min-h-11 rounded-lg text-sm font-bold ${mode === "signin" ? "bg-white/10 text-white" : "text-slate-400 hover:text-white"}`}>Sign in</button>
-      <button type="button" aria-pressed={mode === "create"} onClick={() => selectMode("create")} className={`min-h-11 rounded-lg text-sm font-bold ${mode === "create" ? "bg-white/10 text-white" : "text-slate-400 hover:text-white"}`}>Create account</button>
-    </div>
-    {mode === "signin" ? <div className="mt-6"><h2 className="text-xl font-bold text-white">Welcome back</h2><p className="mt-2 text-sm leading-relaxed text-slate-300">Sign-in is not connected in this preview. You can still browse listings without an account.</p><div className="mt-5 space-y-4"><label className="block text-sm font-semibold text-slate-200">Email address<input className={inputClass} type="email" disabled placeholder="Email address" autoComplete="email" /></label><label className="block text-sm font-semibold text-slate-200">Password<input className={inputClass} type="password" disabled placeholder="Password" autoComplete="current-password" /></label><button disabled type="button" className="min-h-11 w-full cursor-not-allowed rounded-xl bg-nca-red px-4 text-sm font-bold text-white opacity-50">Sign in unavailable</button></div><Link href="/browse" className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-blue-300 hover:text-blue-200">Browse without an account →</Link></div> : <div className="mt-6"><h2 className="text-xl font-bold text-white">Set up your profile</h2><p className="mt-2 text-sm leading-relaxed text-slate-300">Account creation is not available yet. Try this profile preview with sample details only; nothing is saved or submitted.</p><form onSubmit={preview} className="mt-5 space-y-4"><label className="block text-sm font-semibold text-slate-200">Display name<input value={name} onChange={e => { setName(e.target.value); setShowProfile(false); }} required maxLength={50} className={inputClass} placeholder="Example: Campus Buyer" autoComplete="off" /></label><label className="block text-sm font-semibold text-slate-200">Campus<select value={campus} onChange={e => { setCampus(e.target.value); setShowProfile(false); }} required className={inputClass}><option value="">Choose a campus</option>{CAMPUSES.slice(1).map(c => <option key={c.name} value={c.name}>{c.name} ({c.short})</option>)}</select></label><button type="submit" className="min-h-11 w-full rounded-xl bg-nca-red px-4 text-sm font-bold text-white hover:bg-nca-red-dark">Preview profile</button></form><div role="status" aria-live="polite">{showProfile && <div className="mt-4 rounded-xl border border-blue-300/20 bg-blue-400/[0.06] p-4 text-sm leading-relaxed text-slate-200"><p className="font-bold text-white">Profile preview only</p><p className="mt-1 break-words">{name} · {campus}</p><p className="mt-1 text-slate-300">No account was created. These details will disappear when you leave the page.</p></div>}</div></div>}
-  </div>;
+  return (
+    <section aria-labelledby="account-access-title" className="overflow-hidden rounded-2xl border border-white/10 bg-nca-card shadow-xl shadow-black/10">
+      <div className="border-b border-white/10 bg-white/[0.02] px-5 py-5 sm:px-7">
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-blue-300">One account · Buyers &amp; sellers</p>
+        <h2 id="account-access-title" className="mt-2 text-xl font-bold text-white">Sign in or create your account</h2>
+        <p className="mt-2 text-sm leading-6 text-slate-300">The same sign-in and verification route is planned for everyone on NCA Campus Market.</p>
+      </div>
+      <div className="space-y-5 px-5 py-6 sm:px-7">
+        <div className="rounded-xl border border-amber-400/20 bg-amber-400/[0.06] p-4 text-sm leading-6 text-amber-100"><strong>Not available yet.</strong> Google sign-in, phone OTP and account registration are not connected. No account can be created or accessed here yet.</div>
+        <div>
+          <button type="button" disabled aria-describedby="google-unavailable" className="flex min-h-12 w-full cursor-not-allowed items-center justify-center gap-3 rounded-xl border border-white/15 bg-white/[0.05] px-4 text-sm font-bold text-slate-300 opacity-65"><span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-base font-bold text-blue-600">G</span>Continue with Google</button>
+          <p id="google-unavailable" className="mt-2 text-center text-xs leading-5 text-slate-400">Google authentication is not configured in this preview.</p>
+        </div>
+        <div className="space-y-4 border-t border-white/10 pt-5">
+          <h3 className="text-sm font-bold text-white">How the planned flow works</h3>
+          <ol className="space-y-4">
+            <li className="flex gap-3"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-400/10 text-xs font-bold text-blue-200">1</span><div><p className="text-sm font-semibold text-white">Continue with Google</p><p className="mt-1 text-sm leading-6 text-slate-300">Use a verified Google email for account access and registration.</p></div></li>
+            <li className="flex gap-3"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-400/10 text-xs font-bold text-blue-200">2</span><div><p className="text-sm font-semibold text-white">Confirm your phone number</p><p className="mt-1 text-sm leading-6 text-slate-300">Verify your number with a one-time code after Google sign-in.</p></div></li>
+            <li className="flex gap-3"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-400/10 text-xs font-bold text-blue-200">3</span><div><p className="text-sm font-semibold text-white">Complete identity checks</p><p className="mt-1 text-sm leading-6 text-slate-300">Continue through the required identity, student and ownership checks when available.</p></div></li>
+          </ol>
+        </div>
+        <div className="flex flex-wrap gap-x-5 gap-y-1 border-t border-white/10 pt-4"><Link href="/verification" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-blue-300 hover:text-blue-200">View verification layers <Icon name="arrowRight" className="h-4 w-4" /></Link><Link href="/browse" className="inline-flex min-h-11 items-center text-sm font-semibold text-slate-300 hover:text-white">Browse listings</Link></div>
+      </div>
+    </section>
+  );
 }
