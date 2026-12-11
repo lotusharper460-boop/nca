@@ -17,6 +17,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
     name: advert.sellerName,
     initials: advert.sellerName.split(" ").filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase(),
     tone: "bg-blue-500/20 text-blue-200",
+    avatarUrl: advert.sellerAvatarUrl,
     item: advert.title,
     price: `₦${advert.priceNgn.toLocaleString("en-NG")}`,
     campus: advert.campusName,
