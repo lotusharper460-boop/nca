@@ -6,7 +6,7 @@ import NcaLogo from "@/components/ui/NcaLogo";
 
 export default function AccountPreview() {
   const [step, setStep] = useState<"start" | "otp" | "done">("start");
-  const [provider, setProvider] = useState<"Google" | "Apple">("Google");
+  const [provider, setProvider] = useState<"Google" | "Apple" | "email">("Google");
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
@@ -49,9 +49,15 @@ export default function AccountPreview() {
     <section aria-labelledby="account-access-title" className="flex w-full flex-col items-center text-center">
       <Link href="/" aria-label="NCA Campus Market home" className="inline-flex items-center gap-2.5"><NcaLogo alt="" width={48} height={48} className="h-12 w-12 object-contain" /><span className="text-base font-bold tracking-tight text-white">NCA Campus <span className="text-nca-red">Market</span></span></Link>
       <h1 id="account-access-title" className="mt-9 text-2xl font-bold tracking-tight text-white sm:text-3xl">{step === "done" ? "Your account" : step === "otp" ? "Confirm access" : mode === "signin" ? "Welcome back!" : "Create your account"}</h1>
-      <p className="mt-2 text-sm leading-6 text-slate-400">{step === "done" ? "Pick up where you left off." : step === "otp" ? `Continue with your ${provider} account.` : mode === "signin" ? "Sign in to continue to your account." : "Join your campus marketplace."}</p>
-      {step !== "done" && <p role="note" className="mt-5 text-xs leading-5 text-slate-400">Preview only: Google, Apple and SMS aren’t connected. Don’t enter real credentials.</p>}
-      {step === "start" && <div className="mt-6 w-full space-y-3">
+      <p className="mt-2 text-sm leading-6 text-slate-400">{step === "done" ? "Pick up where you left off." : step === "otp" ? (provider === "email" ? "Continue with your account." : `Continue with your ${provider} account.`) : mode === "signin" ? "Sign in to continue to your account." : "Join your campus marketplace."}</p>
+      {step !== "done" && <p role="note" className="mt-5 text-xs leading-5 text-slate-400">Preview only: sign-in and SMS aren’t connected. Use sample details, not real credentials.</p>}
+      {step === "start" && <form autoComplete="off" onSubmit={event => { event.preventDefault(); event.currentTarget.reset(); setProvider("email"); setError(""); setStep("otp"); }} className="mt-6 w-full space-y-4 text-left">
+        <label className="block text-sm font-semibold text-slate-200">Email address<input required type="email" autoComplete="off" placeholder="name@example.com" className="mt-2 min-h-12 w-full rounded-xl border border-white/15 bg-white/[0.03] px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-blue-300" /></label>
+        <label className="block text-sm font-semibold text-slate-200">Password<input required type="password" autoComplete="off" placeholder="Enter a sample password" className="mt-2 min-h-12 w-full rounded-xl border border-white/15 bg-white/[0.03] px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-blue-300" /></label>
+        <button type="submit" className="min-h-12 w-full rounded-xl bg-nca-red px-4 text-sm font-bold text-white transition-colors hover:bg-nca-red-dark motion-reduce:transition-none">{mode === "signin" ? "Sign in" : "Create account"}</button>
+      </form>}
+      {step === "start" && <div className="mt-5 flex w-full items-center gap-3 text-xs text-slate-500"><span className="h-px flex-1 bg-white/10" /><span>or continue with</span><span className="h-px flex-1 bg-white/10" /></div>}
+      {step === "start" && <div className="mt-5 w-full space-y-3">
         <button type="button" onClick={() => { setProvider("Google"); setStep("otp"); }} className="flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-white/15 bg-white/[0.04] px-4 text-sm font-semibold text-white transition-colors hover:bg-white/10 active:bg-white/15 motion-reduce:transition-none"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.7-.4-4H24v7.6h11a9.4 9.4 0 0 1-4.1 6.2v5h6.6c3.9-3.6 6.1-8.8 6.1-14.8Z"/><path fill="#34A853" d="M24 44c5.5 0 10.2-1.8 13.5-4.9l-6.6-5c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.2A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.6 27.7a12 12 0 0 1 0-7.4v-5.2H5.8a20 20 0 0 0 0 17.8l6.8-5.2Z"/><path fill="#EA4335" d="M24 11.9c3 0 5.7 1 7.8 3.1l5.8-5.8A19.3 19.3 0 0 0 24 4 20 20 0 0 0 5.8 15.1l6.8 5.2C14.2 15.5 18.7 11.9 24 11.9Z"/></svg>Continue with Google</button>
         <button type="button" onClick={() => { setProvider("Apple"); setStep("otp"); }} className="flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-white/15 bg-white/[0.04] px-4 text-sm font-semibold text-white transition-colors hover:bg-white/10 active:bg-white/15 motion-reduce:transition-none"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 12.57c.03 3.11 2.73 4.15 2.76 4.16-.02.07-.43 1.47-1.42 2.92-.86 1.25-1.75 2.49-3.15 2.52-1.37.02-1.81-.81-3.38-.81-1.56 0-2.05.78-3.35.84-1.35.05-2.38-1.35-3.25-2.6-1.78-2.57-3.14-7.26-1.31-10.44.91-1.58 2.54-2.58 4.31-2.61 1.33-.03 2.59.9 3.39.9.8 0 2.3-1.11 3.88-.95.66.03 2.51.27 3.69 2-.09.06-2.2 1.29-2.17 4.07ZM14.5 4.83c.72-.87 1.2-2.08 1.07-3.28-1.03.04-2.28.69-3.03 1.56-.67.76-1.25 2-1.1 3.18 1.15.09 2.33-.58 3.06-1.46Z"/></svg>Continue with Apple</button>
       </div>}
