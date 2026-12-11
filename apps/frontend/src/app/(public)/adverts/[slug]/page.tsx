@@ -97,7 +97,7 @@ export default async function AdvertDetailPage({ params }: { params: Promise<{ s
             </div>
             {advert.sellerVerified && <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/5 px-3 py-1 text-xs font-semibold text-emerald-300"><Icon name="shield" className="h-4 w-4" />{advert.isDemo ? "Verified student · example" : "Verified student"}</p>}
             {!advert.isDemo && advert.sellerSince && !Number.isNaN(Date.parse(advert.sellerSince)) && <p className="mt-3 text-xs text-slate-400">Member since {new Date(advert.sellerSince).toLocaleDateString("en-NG", { month: "short", year: "numeric" })}</p>}
-            {advert.isDemo ? <DemoContactActions title={advert.title} /> : canContact ? <div className="mt-4"><ContactSellerActions advertId={advert.id} methods={advert.contactMethods ?? []} /></div> : <p className="mt-4 text-sm text-slate-300">Contact is unavailable for this listing.</p>}
+            {advert.isDemo ? <DemoContactActions title={advert.title} slug={advert.slug} /> : canContact ? <div className="mt-4"><ContactSellerActions advertId={advert.id} methods={advert.contactMethods ?? []} /></div> : <p className="mt-4 text-sm text-slate-300">Contact is unavailable for this listing.</p>}
           </section>
 
           <section className="rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.05] p-5" aria-labelledby="safety-title">
