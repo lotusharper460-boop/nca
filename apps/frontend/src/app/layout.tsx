@@ -77,8 +77,8 @@ export default function RootLayout({
           />
 
           <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
-            <div className="grid grid-cols-2 gap-x-6 gap-y-7 md:grid-cols-12 lg:gap-8">
-              <div className="col-span-2 md:col-span-5">
+            <div className="grid grid-cols-2 gap-x-6 gap-y-7 md:grid-cols-3 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] lg:gap-8">
+              <div className="col-span-2 md:col-span-3 lg:col-span-1">
                 <Link
                   href="/"
                   className="group inline-flex items-center gap-3"
@@ -107,7 +107,7 @@ export default function RootLayout({
                 </p>
               </div>
 
-              <nav aria-label="Marketplace" className="md:col-span-2">
+              <nav aria-label="Marketplace">
                 <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-200">
                   Marketplace
                 </h2>
@@ -119,7 +119,7 @@ export default function RootLayout({
                 </ul>
               </nav>
 
-              <nav aria-label="Support" className="md:col-span-2">
+              <nav aria-label="Support">
                 <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-200">
                   Support
                 </h2>
@@ -138,7 +138,7 @@ export default function RootLayout({
                 </ul>
               </nav>
 
-              <nav aria-label="For sellers" className="md:col-span-3">
+              <nav aria-label="For sellers">
                 <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-200">
                   For sellers
                 </h2>
