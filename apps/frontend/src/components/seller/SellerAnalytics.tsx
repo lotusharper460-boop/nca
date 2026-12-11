@@ -17,6 +17,7 @@ export default function SellerAnalytics({ compact = false }: { compact?: boolean
   const [comparison, setComparison] = useState<"views" | "clicks">("views");
   const reduceMotion = useReducedMotion();
   const gradientId = `seller-graph-${useId().replace(/:/g, "")}`;
+  const clipId = `${gradientId}-reveal`;
   const { items, ready } = useSellerListings();
   const totalViews = items.reduce((n, item) => n + (Number(item.views) || 0), 0);
   const totalClicks = items.reduce((n, item) => n + (Number(item.clicks) || 0), 0);
@@ -24,13 +25,18 @@ export default function SellerAnalytics({ compact = false }: { compact?: boolean
   const values = weights.map(w => Math.round(totalViews * w / 100));
   const clickValues = weights.map(w => Math.round(totalClicks * w / 100));
   const max = Math.max(1, ...values, ...clickValues);
-  const coordinates = (data: number[]) => data.map((v, i) => ({ x: 8 + i * 47, y: 112 - (v / max) * 88 }));
+  const coordinates = (data: number[]) => data.map((v, i) => ({ x: i * (300 / (data.length - 1)), y: 112 - (v / max) * 88 }));
   const viewPoints = coordinates(values);
   const clickPoints = coordinates(clickValues);
-  const linePath = (data: { x: number; y: number }[]) => data.map((point, i) => `${i === 0 ? "M" : "L"}${point.x} ${point.y}`).join(" ");
+  const linePath = (data: { x: number; y: number }[]) => data.map((point, i) => {
+    if (i === 0) return `M${point.x} ${point.y}`;
+    const previous = data[i - 1];
+    const middle = (previous.x + point.x) / 2;
+    return `C${middle} ${previous.y} ${middle} ${point.y} ${point.x} ${point.y}`;
+  }).join(" ");
   const viewsPath = linePath(viewPoints);
   const clicksPath = linePath(clickPoints);
-  const areaPath = `${viewsPath} L290 112 L8 112 Z`;
+  const areaPath = `${viewsPath} L300 112 L0 112 Z`;
   const best = [...items].sort((a, b) => b[comparison] - a[comparison]).slice(0, 4);
   const duration = reduceMotion ? 0 : 0.55;
   const lineDuration = reduceMotion ? 0 : 2.4;
@@ -45,11 +51,16 @@ export default function SellerAnalytics({ compact = false }: { compact?: boolean
     {ready && totalViews > 0 ? <>
       <div className="seller-neo-chart mt-4 rounded-xl px-3 pb-3 pt-4 sm:px-4">
         <svg viewBox="0 0 300 125" preserveAspectRatio="none" role="img" aria-label={`Illustrative ${period}-day activity chart for views and contact clicks. Data points are listed below.`} className="h-40 w-full overflow-visible">
-          <defs><linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#60a5fa" stopOpacity="0.22"/><stop offset="100%" stopColor="#60a5fa" stopOpacity="0"/></linearGradient></defs>
-          <path d="M8 24H290M8 68H290M8 112H290" stroke="currentColor" className="text-white/10" strokeDasharray="3 4" />
-          <motion.path key={`area-${period}`} d={areaPath} fill={`url(#${gradientId})`} initial={reduceMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduceMotion ? 0 : 0.7, delay: reduceMotion ? 0 : 1.3 }} />
-          <motion.path key={`views-${period}`} d={viewsPath} fill="none" stroke="#60a5fa" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" initial={reduceMotion ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: lineDuration, ease: "easeInOut" }} />
-          <motion.path key={`clicks-${period}`} d={clicksPath} fill="none" stroke="#f87171" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" initial={reduceMotion ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: lineDuration, delay: reduceMotion ? 0 : 0.15, ease: "easeInOut" }} />
+          <defs>
+            <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#60a5fa" stopOpacity="0.22"/><stop offset="100%" stopColor="#60a5fa" stopOpacity="0"/></linearGradient>
+            <clipPath id={clipId} clipPathUnits="userSpaceOnUse"><motion.rect key={`reveal-${period}`} x={-3} y={-3} width={306} height={131} initial={reduceMotion ? false : { width: 0 }} animate={{ width: 306 }} transition={{ duration: lineDuration, ease: "linear" }} /></clipPath>
+          </defs>
+          <path d="M0 24H300M0 68H300M0 112H300" stroke="currentColor" className="text-white/10" strokeDasharray="3 4" />
+          <g clipPath={`url(#${clipId})`}>
+            <path d={areaPath} fill={`url(#${gradientId})`} />
+            <path d={viewsPath} fill="none" stroke="#60a5fa" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+            <path d={clicksPath} fill="none" stroke="#f87171" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          </g>
         </svg>
         <div className="mt-2 flex justify-between text-xs text-slate-400"><span>{period} days ago</span><span>Today</span></div>
       </div>
