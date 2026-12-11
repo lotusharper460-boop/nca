@@ -1,10 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import Icon from "./Icon";
-import { CATEGORIES } from "@/lib/categories";
+import Image from "next/image";
+import { CATEGORIES, type CategoryArt } from "@/lib/categories";
 import { ALL_CAMPUSES } from "@/lib/campuses";
 import { useCampus } from "@/lib/use-campus";
+
+const CATEGORY_IMAGES: Record<CategoryArt, string> = {
+  books: "/images/categories/books.jpg",
+  phone: "/images/categories/electronics.jpg",
+  accommodation: "/images/categories/housing.jpg",
+  fashion: "/images/categories/fashion.jpg",
+  services: "/images/categories/services.jpg",
+  food: "/images/categories/food.jpg",
+  appliances: "/images/categories/appliances.jpg",
+  beauty: "/images/categories/beauty.jpg",
+};
 
 export default function CategoryDirectory() {
   const { campus } = useCampus();
@@ -27,11 +38,15 @@ export default function CategoryDirectory() {
           const params = new URLSearchParams({ category: category.name });
           if (campusParam) params.set("campus", campusParam);
           const centered = CATEGORIES.length % 3 === 2 && index === CATEGORIES.length - 2 ? "lg:col-start-2" : CATEGORIES.length % 3 === 1 && index === CATEGORIES.length - 1 ? "lg:col-start-3" : "";
-          return <Link key={category.name} href={`/browse?${params}`} className={`group flex h-full min-h-[165px] flex-col rounded-2xl border border-white/10 bg-nca-card p-4 transition-colors hover:border-white/30 hover:bg-white/[0.045] active:bg-white/[0.08] motion-reduce:transition-none sm:p-5 lg:col-span-2 ${centered}`}>
-            <div className="flex items-center justify-between gap-3"><span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${category.theme.bg} ${category.theme.text} ring-1 ${category.theme.ring}`}><Icon name={category.icon} className="h-5 w-5" /></span><Icon name="arrowRight" className="h-4 w-4 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-white motion-reduce:transition-none" /></div>
-            <h2 className="mt-3 text-base font-bold leading-snug text-white">{category.name}</h2>
-            <p className="mt-1 flex-1 text-sm leading-relaxed text-slate-300">{category.description}</p>
-            <span className="mt-3 text-xs font-semibold text-blue-300">Explore {category.short.toLowerCase()} <span aria-hidden="true">→</span></span>
+          return <Link key={category.name} href={`/browse?${params}`} className={`group flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-nca-card transition-colors hover:border-white/30 hover:bg-white/[0.045] active:bg-white/[0.08] motion-reduce:transition-none lg:col-span-2 ${centered}`}>
+            <div className="relative h-32 w-full overflow-hidden bg-slate-800 sm:h-36">
+              <Image src={CATEGORY_IMAGES[category.art]} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+            </div>
+            <div className="flex flex-1 flex-col p-4 sm:p-5">
+              <h2 className="text-base font-bold leading-snug text-white">{category.name}</h2>
+              <p className="mt-1 flex-1 text-sm leading-relaxed text-slate-300">{category.description}</p>
+              <span className="mt-3 text-xs font-semibold text-blue-300">Explore {category.short.toLowerCase()} <span aria-hidden="true">→</span></span>
+            </div>
           </Link>;
         })}
       </div>
