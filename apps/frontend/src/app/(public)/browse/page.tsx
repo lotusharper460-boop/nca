@@ -77,8 +77,10 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
 
   const { items, meta, isDemo } = await searchAdverts({
     q: q || undefined,
-    categoryId: category || undefined,
-    campusId: campus || undefined,
+    categoryId: params.categoryId ? category : undefined,
+    category: !params.categoryId ? category || undefined : undefined,
+    campusId: params.campusId ? campus : undefined,
+    campus: !params.campusId ? campus || undefined : undefined,
     minPrice: toNumber(minPrice),
     maxPrice: toNumber(maxPrice),
     page,

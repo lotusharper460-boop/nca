@@ -48,7 +48,6 @@ export default function SiteHeader() {
   const notifications = useReadNotifications();
   const unreadNotificationCount = notifications.unreadCount;
 
-  const [scrolled, setScrolled] = useState(false);
   const [openMenu, setOpenMenu] = useState<MenuKey>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -57,13 +56,6 @@ export default function SiteHeader() {
 
   const campusInfo = getCampus(campus);
   const isAllCampuses = campus === ALL_CAMPUSES;
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   useEffect(() => {
     setOpenMenu(null);
@@ -576,11 +568,7 @@ export default function SiteHeader() {
       <header
         ref={headerRef}
         onBlur={onHeaderBlur}
-        className={`sticky top-0 z-50 border-b transition-colors ${
-          scrolled
-            ? "border-white/[0.06] bg-nca-canvas/[0.97] shadow-[0_12px_36px_-18px_rgba(0,0,0,0.9)] backdrop-blur-xl"
-            : "border-transparent bg-transparent"
-        }`}
+        className="sticky top-0 z-50 border-b border-white/[0.06] bg-nca-canvas/[0.97] backdrop-blur-xl"
       >
         <div className="relative mx-auto flex h-16 max-w-7xl items-center gap-2 px-2.5 sm:gap-3 sm:px-6 lg:h-[70px]">
           <Link
@@ -653,13 +641,9 @@ export default function SiteHeader() {
             {campusMenu}
           </div>
 
-          <div className="relative hidden flex-1 items-center justify-center px-1 lg:flex">
+          <div className="relative hidden min-w-0 flex-1 items-center justify-center gap-2 lg:flex">
             <nav
-              className={`flex items-center gap-0.5 transition-all duration-300 ${
-                scrolled
-                  ? "pointer-events-none invisible -translate-y-2 opacity-0"
-                  : "visible translate-y-0 opacity-100"
-              }`}
+              className="flex shrink-0 items-center gap-0.5"
               aria-label="Main navigation"
             >
               <Link
@@ -704,13 +688,8 @@ export default function SiteHeader() {
               action="/browse"
               method="get"
               role="search"
-              className={`absolute inset-x-1 mx-auto flex max-w-md items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.06] pl-3 pr-1.5 transition-all duration-300 focus-within:border-blue-400/60 focus-within:ring-2 focus-within:ring-blue-400/20 ${
-                scrolled
-                  ? "visible translate-y-0 opacity-100"
-                  : "pointer-events-none invisible translate-y-2 opacity-0"
-              }`}
+              className="flex min-w-0 max-w-44 flex-1 items-center gap-1 rounded-xl border border-white/10 bg-white/[0.06] pl-2 pr-1 focus-within:border-blue-400/60 focus-within:ring-2 focus-within:ring-blue-400/20"
             >
-              <Icon name="search" className="h-4 w-4 shrink-0 text-slate-400" />
               <input
                 type="search"
                 name="q"
@@ -722,9 +701,10 @@ export default function SiteHeader() {
               {!isAllCampuses && <input type="hidden" name="campus" value={campus} />}
               <button
                 type="submit"
-                className="shrink-0 rounded-lg bg-nca-red px-3 py-1.5 text-[11px] font-bold text-white shadow-[0_2px_10px_rgba(217,35,35,0.25)] transition-colors hover:bg-nca-red-dark"
+                aria-label="Submit search"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-300 hover:bg-white/10 hover:text-white"
               >
-                Search
+                <Icon name="search" className="h-4 w-4" />
               </button>
             </form>
           </div>

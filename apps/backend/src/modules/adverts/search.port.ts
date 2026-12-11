@@ -3,6 +3,8 @@ import { AdvertSummaryDto, PaginationMeta } from '@nca/shared';
 export interface AdvertSearchQuery {
   q?: string;
   categoryId?: string;
+  category?: string;
+  campus?: string;
   sellerId?: string;
   stateId?: string;
   institutionId?: string;

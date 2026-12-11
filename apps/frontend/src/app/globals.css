@@ -229,3 +229,8 @@ main:has(.message-centre) {
     top: 6rem;
   }
 }
+
+/* Keep the category directory close to the shared footer. */
+main:has(.category-page) + footer {
+  margin-top: 0;
+}
