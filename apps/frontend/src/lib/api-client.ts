@@ -130,9 +130,8 @@ export async function getAdvertBySlug(
   try {
     return await fetchApi<MockAdvertDetail>(`/adverts/${slug}`);
   } catch {
-    return (
-      MOCK_ADVERTS.find((item) => item.slug === slug || item.id === slug) ?? null
-    );
+    const example = MOCK_ADVERTS.find((item) => item.slug === slug || item.id === slug);
+    return example ? { ...example, isDemo: true } : null;
   }
 }
 

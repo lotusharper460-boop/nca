@@ -18,11 +18,11 @@ export default function ProductCard({ product }: ProductCardProps) {
 
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-nca-card transition-colors hover:border-white/20">
-      {!product.isDemo && <Link
+      <Link
         href={href}
         className="absolute inset-0 z-10 rounded-2xl"
         aria-label={`View ${product.title}`}
-      />}
+      />
 
       <div className="relative aspect-[4/3] overflow-hidden bg-white/[0.04]">
         <ProductImage src={product.image} alt={product.title} />
@@ -55,7 +55,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         </span>}
       </div>
 
-      <div className="pointer-events-none relative z-20 flex flex-1 flex-col p-3.5 sm:p-4">
+      <div className="pointer-events-none relative z-20 flex flex-1 flex-col p-3 sm:p-4">
         <p
           className={`truncate text-[10px] font-bold uppercase tracking-[0.14em] ${
             categoryTheme?.text ?? "text-blue-300"

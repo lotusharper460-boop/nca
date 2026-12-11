@@ -97,7 +97,8 @@ export default async function AdvertDetailPage({
     image: advert.thumbnailUrl ?? undefined,
     isFeatured: advert.isFeatured,
     isSponsored: advert.isSponsored,
-    condition: advert.condition || "Used",
+    condition: advert.condition,
+    isDemo: advert.isDemo,
   };
 
   const categoryHref = `/browse?category=${encodeURIComponent(advert.categoryName)}`;
@@ -105,6 +106,7 @@ export default async function AdvertDetailPage({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-10">
+      {advert.isDemo && <p role="status" className="mb-4 rounded-xl border border-amber-300/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-100"><strong>Example listing.</strong> This is a demo and is not available for purchase.</p>}
       <nav aria-label="Breadcrumb" className="mb-4 flex min-w-0 items-center gap-1.5 text-[11px] text-slate-400">
         <Link href="/" className="hover:text-white">
           Home
@@ -223,6 +225,9 @@ export default async function AdvertDetailPage({
         </div>
 
         <aside className="space-y-3 lg:sticky lg:top-24">
+          {advert.isDemo ? (
+            <div className="rounded-2xl border border-amber-300/20 bg-amber-400/[0.06] p-4 text-sm text-amber-100">Seller contact is unavailable for example listings.</div>
+          ) : (
           <div className="rounded-2xl border border-white/10 bg-nca-card p-4">
             <div className="flex items-start gap-3">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-700 text-sm font-bold text-white ring-1 ring-white/15">
@@ -264,6 +269,8 @@ export default async function AdvertDetailPage({
             </div>
           </div>
 
+          )}
+
           <div className="rounded-2xl border border-white/10 bg-nca-card p-4">
             <h2 className="text-[12.5px] font-semibold text-white">Campus safety tips</h2>
             <ul className="mt-2 space-y-1.5 text-[11.5px] leading-relaxed text-slate-400">
@@ -272,9 +279,9 @@ export default async function AdvertDetailPage({
               <li>Do not send advance payments to strangers.</li>
               <li>Keep the conversation on NCA until you meet.</li>
             </ul>
-            <div className="mt-3 border-t border-white/[0.06] pt-3">
+            {!advert.isDemo && <div className="mt-3 border-t border-white/[0.06] pt-3">
               <ReportAdvertDialog advertId={advert.id} advertTitle={advert.title} />
-            </div>
+            </div>}
           </div>
 
           <Link
