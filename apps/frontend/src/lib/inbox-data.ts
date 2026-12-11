@@ -10,6 +10,7 @@ export interface InboxConversation {
   id: string;
   name: string;
   initials: string;
+  avatarUrl?: string;
   tone: string;
   item: string;
   price: string;
