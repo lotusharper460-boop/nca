@@ -7,6 +7,7 @@ import SaveButton from "@/components/ui/SaveButton";
 import Icon from "@/components/ui/Icon";
 import AdvertGallery from "@/components/adverts/AdvertGallery";
 import ContactSellerActions from "@/components/adverts/ContactSellerActions";
+import DemoContactActions from "@/components/adverts/DemoContactActions";
 import ReportAdvertDialog from "@/components/adverts/ReportAdvertDialog";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -80,8 +81,8 @@ export default async function AdvertDetailPage({ params }: { params: Promise<{ s
               <SaveButton product={savedProduct} />
             </div>
             <p className="mt-4 text-3xl font-extrabold tracking-tight text-white">₦{advert.priceNgn.toLocaleString("en-NG")}{advert.listingDetails?.pricePeriod && <span className="text-base font-normal text-slate-300"> / {advert.listingDetails.pricePeriod}</span>}</p>
-            {advert.isNegotiable !== undefined && <p className="mt-1 text-sm text-slate-300">{advert.isNegotiable ? "Negotiable" : "Fixed price"}</p>}
-            {statusLabel && !advert.isDemo && <p className="mt-3 text-sm font-semibold text-slate-300">{statusLabel}</p>}
+            {advert.isDemo ? <p className="mt-1 text-sm text-slate-300">Negotiable <span className="text-xs text-slate-400">(example)</span></p> : advert.isNegotiable !== undefined && <p className="mt-1 text-sm text-slate-300">{advert.isNegotiable ? "Negotiable" : "Fixed price"}</p>}
+            {advert.isDemo ? <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-300"><span aria-hidden="true" className="h-2 w-2 rounded-full bg-emerald-400" />Available · example</p> : statusLabel && <p className="mt-3 text-sm font-semibold text-slate-300">{statusLabel}</p>}
             <div className="mt-4 flex flex-wrap items-center gap-3"><ShareListing title={advert.title} />{!advert.isDemo && <ReportAdvertDialog advertId={advert.id} advertTitle={advert.title} />}</div>
           </section>
 
@@ -94,9 +95,9 @@ export default async function AdvertDetailPage({ params }: { params: Promise<{ s
               ) : <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-700 text-sm font-bold text-white">{advert.sellerName.split(" ").filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase()}</span>}
               <div className="min-w-0"><p className="break-words font-semibold text-white">{advert.sellerName}</p><p className="text-sm text-slate-400">{advert.campusName}</p></div>
             </div>
-            {!advert.isDemo && advert.sellerVerified && <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/5 px-3 py-1 text-xs font-semibold text-emerald-300"><Icon name="shield" className="h-4 w-4" />Verified student</p>}
+            {advert.sellerVerified && <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/5 px-3 py-1 text-xs font-semibold text-emerald-300"><Icon name="shield" className="h-4 w-4" />{advert.isDemo ? "Verified student · example" : "Verified student"}</p>}
             {!advert.isDemo && advert.sellerSince && !Number.isNaN(Date.parse(advert.sellerSince)) && <p className="mt-3 text-xs text-slate-400">Member since {new Date(advert.sellerSince).toLocaleDateString("en-NG", { month: "short", year: "numeric" })}</p>}
-            {canContact ? <div className="mt-4"><ContactSellerActions advertId={advert.id} methods={advert.contactMethods ?? []} /></div> : !advert.isDemo && <p className="mt-4 text-sm text-slate-300">Contact is unavailable for this listing.</p>}
+            {advert.isDemo ? <DemoContactActions title={advert.title} /> : canContact ? <div className="mt-4"><ContactSellerActions advertId={advert.id} methods={advert.contactMethods ?? []} /></div> : <p className="mt-4 text-sm text-slate-300">Contact is unavailable for this listing.</p>}
           </section>
 
           <section className="rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.05] p-5" aria-labelledby="safety-title">
