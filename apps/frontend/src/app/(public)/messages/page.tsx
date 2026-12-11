@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Icon from "@/components/ui/Icon";
+import { MOCK_ADVERTS } from "@/lib/mock-data";
+import DemoMessageComposer from "@/components/adverts/DemoMessageComposer";
 import {
   INBOX_CONVERSATIONS,
   UNREAD_MESSAGE_COUNT,
@@ -14,15 +16,27 @@ export const metadata: Metadata = {
 };
 
 interface MessagesPageProps {
-  searchParams: Promise<{ chat?: string }>;
+  searchParams: Promise<{ chat?: string; listing?: string }>;
 }
 
 export default async function MessagesPage({ searchParams }: MessagesPageProps) {
   const params = await searchParams;
-  const active =
-    INBOX_CONVERSATIONS.find((conversation) => conversation.id === params.chat) ??
-    INBOX_CONVERSATIONS[0];
-  const hasChat = Boolean(params.chat);
+  const demoAdvert = params.listing ? MOCK_ADVERTS.find((advert) => advert.slug === params.listing) : undefined;
+  const demoConversation = demoAdvert ? {
+    id: `listing-${demoAdvert.id}`,
+    name: demoAdvert.sellerName,
+    initials: demoAdvert.sellerName.split(" ").filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase(),
+    tone: "bg-blue-500/20 text-blue-200",
+    item: demoAdvert.title,
+    price: `₦${demoAdvert.priceNgn.toLocaleString("en-NG")}`,
+    campus: demoAdvert.campusName,
+    slug: demoAdvert.slug,
+    time: "Demo",
+    unread: 0,
+    messages: [],
+  } : null;
+  const active = demoConversation ?? INBOX_CONVERSATIONS.find((conversation) => conversation.id === params.chat) ?? INBOX_CONVERSATIONS[0];
+  const hasChat = Boolean(demoConversation || params.chat);
 
   return (
     <div className="min-h-screen bg-nca-canvas">
@@ -66,13 +80,13 @@ export default async function MessagesPage({ searchParams }: MessagesPageProps) 
               </span>
             </div>
             <div className="p-1.5">
-              {INBOX_CONVERSATIONS.map((conversation) => {
+              {[...(demoConversation ? [demoConversation] : []), ...INBOX_CONVERSATIONS].map((conversation) => {
                 const isActive = conversation.id === active.id;
                 const last = conversation.messages[conversation.messages.length - 1];
                 return (
                   <Link
                     key={conversation.id}
-                    href={`/messages?chat=${conversation.id}`}
+                    href={demoConversation && conversation.id === demoConversation.id ? `/messages?listing=${encodeURIComponent(demoConversation.slug)}` : `/messages?chat=${conversation.id}`}
                     aria-current={isActive ? "page" : undefined}
                     className={`flex items-start gap-3 rounded-xl p-2.5 transition-colors ${
                       isActive ? "bg-white/[0.07]" : "hover:bg-white/[0.04]"
@@ -189,7 +203,7 @@ export default async function MessagesPage({ searchParams }: MessagesPageProps) 
               ))}
             </div>
 
-            <div className="border-t border-white/[0.06] p-3">
+            {demoAdvert ? <DemoMessageComposer key={demoAdvert.id} title={demoAdvert.title} /> : <div className="border-t border-white/[0.06] p-3">
               <div className="rounded-xl border border-amber-400/15 bg-amber-400/[0.04] p-3">
                 <p className="text-[11.5px] font-semibold text-amber-200">
                   Live chat is not connected yet
@@ -213,7 +227,7 @@ export default async function MessagesPage({ searchParams }: MessagesPageProps) 
                   </Link>
                 </div>
               </div>
-            </div>
+            </div>}
           </section>
         </div>
 

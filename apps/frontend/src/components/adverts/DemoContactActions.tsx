@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import Link from "next/link";
 
 type Method = "Message seller" | "WhatsApp" | "Instagram" | "Facebook" | "X";
 
@@ -11,14 +12,12 @@ const social: { name: Exclude<Method, "Message seller">; icon: ReactNode }[] = [
   { name: "X", icon: <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 3H22l-6.8 7.8L23.2 21h-6.3L12 14.5 6.3 21H3.2l7.3-8.4L2.8 3h6.5l4.5 6 5.1-6Zm-1.1 16.2h1.7L8.4 4.7H6.6l11.2 14.5Z" /></svg> },
 ];
 
-export default function DemoContactActions({ title }: { title: string }) {
+export default function DemoContactActions({ title, slug }: { title: string; slug: string }) {
   const [selected, setSelected] = useState<Method | null>(null);
-  const [draft, setDraft] = useState("");
-  const [demoMessages, setDemoMessages] = useState<string[]>([]);
   return (
     <div className="mt-4 space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => setSelected("Message seller")} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-nca-red px-4 text-sm font-bold text-white transition-colors hover:bg-nca-red-dark">Message seller</button>
+        <Link href={`/messages?listing=${encodeURIComponent(slug)}`} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-nca-red px-4 text-sm font-bold text-white transition-colors hover:bg-nca-red-dark">Message seller</Link>
         <div className="flex flex-wrap items-center gap-1.5" aria-label="Social contact previews">
           {social.map(({ name, icon }) => <button key={name} type="button" aria-label={`${name} contact preview`} title={name} onClick={() => setSelected(name)} className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] text-slate-200 transition-colors hover:border-white/30 hover:bg-white/[0.08] hover:text-white"><span className="h-5 w-5">{icon}</span></button>)}
         </div>
@@ -26,13 +25,7 @@ export default function DemoContactActions({ title }: { title: string }) {
       <p className="text-xs text-slate-400">Demo actions — no real messages are sent.</p>
       {selected && <section aria-label={`${selected} preview`} className="rounded-xl border border-blue-300/20 bg-blue-400/[0.08] px-4 py-3 text-sm text-slate-200">
         <div className="flex items-start justify-between gap-3"><div><p className="font-bold">{selected} preview</p><p className="mt-1 text-xs text-slate-400">About: {title}</p></div><button type="button" onClick={() => setSelected(null)} aria-label="Close contact preview" className="min-h-11 min-w-11 rounded-lg text-lg hover:bg-white/5">×</button></div>
-        {selected === "Message seller" ? <>
-          {demoMessages.length > 0 && <div aria-live="polite" className="mt-3 space-y-2">{demoMessages.map((message, index) => <p key={index} className="ml-auto w-fit max-w-full break-words rounded-xl bg-red-400/10 px-3 py-2 text-sm text-slate-100">{message}</p>)}</div>}
-          <form className="mt-3 flex flex-wrap gap-2" onSubmit={(event) => { event.preventDefault(); if (!draft.trim()) return; setDemoMessages((messages) => [...messages, draft.trim()]); setDraft(""); }}>
-            <label className="sr-only" htmlFor="demo-message">Your demo message</label><input id="demo-message" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Ask about this listing…" maxLength={500} className="min-h-11 min-w-0 flex-1 rounded-xl border border-white/15 bg-nca-canvas px-3 text-sm text-white placeholder:text-slate-400" /><button type="submit" className="min-h-11 rounded-xl bg-nca-red px-4 text-sm font-bold text-white hover:bg-nca-red-dark">Send demo</button>
-          </form>
-          <p className="mt-2 text-xs text-slate-400">Preview only. Messages are not sent or saved.</p>
-        </> : <p className="mt-2 text-sm text-slate-300">A seller’s {selected} profile would open here once they connect and enable it.</p>}
+        <p className="mt-2 text-sm text-slate-300">A seller’s {selected} profile would open here once they connect and enable it.</p>
       </section>}
     </div>
   );
